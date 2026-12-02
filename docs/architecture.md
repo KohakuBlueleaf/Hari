@@ -1,6 +1,6 @@
-# Metal 4 FlashAttention v6 Architecture
+# Metal 4 FlashAttention Architecture
 
-This document details the dual-engine design, on-chip memory hierarchy, 3-segment tile scheduling, numerical invariants, and v1 → v6 optimization trajectory of `src/hari/ops/attention/` on **Apple M5 Max** (`Mac17,7`, 40-core GPU with Metal 4 Neural Accelerators).
+This document details the dual-engine design, on-chip memory hierarchy, 3-segment tile scheduling, numerical invariants, and step-by-step optimization trajectory of `src/hari/ops/attention/` on **Apple M5 Max** (`Mac17,7`, 40-core GPU with Metal 4 Neural Accelerators).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/architecture-dark.svg">
@@ -58,20 +58,20 @@ All shape and masking parameters — `(B, H_q, H_kv, L_q, L_k, causal_mode, bloc
 - **20 SWA+Sink & Varlen runs** compile only **6 unique Metal shaders** with **414 cache hits**.
 - In `flash_attention_varlen`, Q/K/V padding to a multiple of 64 is guarded so it only triggers if the **last non-empty document's** length is not 64-aligned, and `O` is never copied/padded — eliminating ~0.50 ms of redundant MPS copies.
 
-## Optimization Trajectory (v1 → v6)
+## Optimization Trajectory
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/evolution-dark.svg">
-  <img src="images/evolution-light.svg" width="880" alt="FlashAttention v1 to v6 optimization trajectory on Apple M5 Max">
+  <img src="images/evolution-light.svg" width="880" alt="FlashAttention optimization trajectory on Apple M5 Max">
 </picture>
 
-| Version | Key Architectural Change | `gqa-4k-d128` (FP16) | `mha-2k-d128` (FP16) | `sdxl-4k-d64` (FP16) | vs v1 |
+| Stage | Key Architectural Change | `gqa-4k-d128` (FP16) | `mha-2k-d128` (FP16) | `sdxl-4k-d64` (FP16) | Speedup |
 |---|---|---:|---:|---:|---:|
-| **v1** | Naive tiled scalar baseline in TileLang | 1.65 TF | 1.86 TF | 1.95 TF | 1.0× |
-| **v2** | Cooperative tensor `Q @ K^T` MMA (Metal 4) | 3.80 TF | 4.50 TF | 5.03 TF | 2.3× |
-| **v3** | Zero-SMEM / zero-barrier warp-independent layout | 8.01 TF | 7.65 TF | 7.37 TF | 4.9× |
-| **v4** | Register-resident pre-scaled `Q` and `O` accumulators | 20.52 TF | 16.73 TF | 16.58 TF | 12.4× |
-| **v5** | Hybrid MPP with 2-warp `Q @ K^T` + `P_smem` | 41.37 TF | 29.42 TF | 26.10 TF | 25.1× |
-| **v6** | **4-warp MPP (`execution_simdgroups<4>`) + HW `reduce_rows` + Dual-Engine** | **53.61 TF** | **43.20 TF** | **43.70 TF** | **32.5×** |
+| **Stage 1** | Naive tiled scalar baseline in TileLang | 1.65 TF | 1.86 TF | 1.95 TF | 1.0× |
+| **Stage 2** | Cooperative tensor `Q @ K^T` MMA (Metal 4) | 3.80 TF | 4.50 TF | 5.03 TF | 2.3× |
+| **Stage 3** | Zero-SMEM / zero-barrier warp-independent layout | 8.01 TF | 7.65 TF | 7.37 TF | 4.9× |
+| **Stage 4** | Register-resident pre-scaled `Q` and `O` accumulators | 20.52 TF | 16.73 TF | 16.58 TF | 12.4× |
+| **Stage 5** | Hybrid MPP with 2-warp `Q @ K^T` + `P_smem` | 41.37 TF | 29.42 TF | 26.10 TF | 25.1× |
+| **Stage 6** | **4-warp MPP (`execution_simdgroups<4>`) + HW `reduce_rows` + Dual-Engine** | **53.61 TF** | **43.20 TF** | **43.70 TF** | **32.5×** |
 
-At **53.61 TFLOPS**, FlashAttention v6 sustains **89.5% of M5 Max's measured MAMF GEMM peak (59.9 TF)** and **~79% of theoretical dense MMA peak (~66–70 TF)** while performing full FP32 online softmax and DRAM streaming.
+At **53.61 TFLOPS**, Hari's FlashAttention sustains **89.5% of M5 Max's measured MAMF GEMM peak (59.9 TF)** and **~79% of theoretical dense MMA peak (~66–70 TF)** while performing full FP32 online softmax and DRAM streaming.

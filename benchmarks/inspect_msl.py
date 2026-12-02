@@ -1,4 +1,4 @@
-"""Inspect generated Metal Shading Language (MSL) source for starter & FlashAttention v6 kernels."""
+"""Inspect generated Metal Shading Language (MSL) source for Hari primitives & FlashAttention kernels."""
 
 from __future__ import annotations
 

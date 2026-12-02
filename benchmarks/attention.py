@@ -1,4 +1,4 @@
-"""Benchmark Metal 4 FlashAttention v6 (Dense, Causal, Block-Causal, SWA+Sink & Varlen; FP16 & BF16) vs PyTorch MPS SDPA."""
+"""Benchmark Metal 4 FlashAttention (Dense, Causal, Block-Causal, SWA+Sink & Varlen; FP16 & BF16) vs PyTorch MPS SDPA."""
 
 from __future__ import annotations
 
@@ -157,7 +157,7 @@ def _ref_varlen_pytorch_loop(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Benchmark Metal 4 FlashAttention v6.")
+    parser = argparse.ArgumentParser(description="Benchmark Metal 4 FlashAttention.")
     parser.add_argument("--dtype", choices=["fp16", "bf16", "both"], default="both")
     parser.add_argument(
         "--mode",
@@ -184,7 +184,7 @@ def main() -> None:
             f"[bold]Chip:[/bold] {info.chip}  |  [bold]macOS:[/bold] {info.macos_version}\n"
             f"[bold]TileLang:[/bold] {info.tilelang_version}  |  [bold]PyTorch:[/bold] {info.torch_version}\n"
             f"[bold]Metal 4:[/bold] {info.metal4_available}  |  [bold]Mode:[/bold] {args.mode}  |  [bold]Dtypes:[/bold] {[d for d, _ in dtype_list]}",
-            title="FlashAttention v6 Benchmark Environment",
+            title="FlashAttention Benchmark Environment",
         )
     )
 
@@ -374,7 +374,7 @@ def main() -> None:
                 )
             )
 
-    print_results(results, title=f"FlashAttention v6 Benchmark — {info.chip}")
+    print_results(results, title=f"FlashAttention Benchmark — {info.chip}")
     cinfo = compile_attention_kernel.cache_info()
     total_runs = (len(batched_cases) + len(varlen_cases)) * len(dtype_list)
     console.print(

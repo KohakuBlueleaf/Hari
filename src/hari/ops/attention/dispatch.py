@@ -1,4 +1,4 @@
-"""Public FlashAttention v6 dispatch, caching, masking, SWA+Sink & Varlen packing."""
+"""Public Metal 4 FlashAttention dispatch, caching, masking, SWA+Sink & Varlen packing."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def compile_dense_attention_kernel(
     metal4: bool | None = True,
     has_tail: bool = False,
 ) -> tuple[MetalDynamicKernel, int]:
-    """Compile (and cache) a dynamic-shape Metal 4 FlashAttention v6 kernel.
+    """Compile (and cache) a dynamic-shape Metal 4 FlashAttention kernel.
 
     - ``has_tail=False``: branch-free clean shader (64-aligned Dense and 64-aligned Block-Causal).
     - ``has_tail=True``: unified dynamic shader (Causal, arbitrary Block-Causal, SWA+Sink,
@@ -162,7 +162,7 @@ def flash_attention(
     out: torch.Tensor | None = None,
     metal4: bool | None = True,
 ) -> torch.Tensor:
-    """Run Metal 4 FlashAttention v6 (Dense, Causal, Block-Causal, or SWA + Sink) on 4D MPS tensors.
+    """Run Metal 4 FlashAttention (Dense, Causal, Block-Causal, or SWA + Sink) on 4D MPS tensors.
 
     Parameters
     ----------
@@ -358,7 +358,7 @@ def flash_attention_varlen(
     head_first: bool = False,
     metal4: bool | None = True,
 ) -> torch.Tensor:
-    """Run Metal 4 Varlen / Document-Packing FlashAttention v6 with zero cross-document leakage.
+    """Run Metal 4 Varlen / Document-Packing FlashAttention with zero cross-document leakage.
 
     Parameters
     ----------

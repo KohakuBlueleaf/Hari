@@ -1,4 +1,4 @@
-"""Correctness and zero-recompile tests for Metal 4 FlashAttention v6.
+"""Correctness and zero-recompile tests for Metal 4 FlashAttention.
 
 Covers Dense, Causal, Block-Causal, Sliding Window Attention (SWA + Sink Tokens),
 and Varlen / Document Packing across FP16 and BF16 on Engine A and Engine B.

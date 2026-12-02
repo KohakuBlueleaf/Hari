@@ -9,7 +9,7 @@
   <img src="docs/images/teaser-light.svg" width="1040" alt="Hari on Apple M5 Max: 40-Core Metal 4 GPU grid with Unified Memory and SLC on the left, zoomed single GPU core 4-warp Metal 4 pipeline on the right, and sustained full-chip TFLOPS efficiency and speedups below.">
 </picture>
 
-Its flagship operator is **Metal 4 FlashAttention v6** — a dual-engine, **FP16 & BF16**, zero-recompile implementation covering **Dense**, **Token-Causal** (`bottom_right` & `top_left`), **Block-Causal** (`P >= 1`), **Sliding Window + Attention Sinks (StreamingLLM)**, **Varlen / Document Packing**, **MHA / GQA**, and asymmetric **DeepSeek MLA** (`192/128`, `576/512`) — alongside Metal 4 **GEMM**, fused **RMSNorm**, **SwiGLU (`silu_mul`)**, **Softmax**, and **Elementwise** primitives.
+Its flagship operator is **Metal 4 FlashAttention** — a dual-engine, **FP16 & BF16**, zero-recompile implementation covering **Dense**, **Token-Causal** (`bottom_right` & `top_left`), **Block-Causal** (`P >= 1`), **Sliding Window + Attention Sinks (StreamingLLM)**, **Varlen / Document Packing**, **MHA / GQA**, and asymmetric **DeepSeek MLA** (`192/128`, `576/512`) — alongside Metal 4 **GEMM**, fused **RMSNorm**, **SwiGLU (`silu_mul`)**, **Softmax**, and **Elementwise** primitives.
 
 Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB/s, macOS 26.7.1, Xcode 26 SDK, `tilelang==0.1.16`, `torch==2.15.0`, median over 20 runs on exact active FLOPs):
 
@@ -44,32 +44,51 @@ In an editable checkout, `import hari` automatically isolates `TILELANG_CACHE_DI
 
 ## Usage
 
+All operators take standard **PyTorch MPS** tensors (`torch.float16` / `torch.bfloat16`, plus `torch.float32` for elementwise/norm/reduction ops):
+
 ```python
+import torch
 import hari
 
-# FlashAttention v6 — Dense, Causal, Block-Causal, Sliding Window + Attention Sinks
-# q: [B, H_q, L_q, D_K], k: [B, H_kv, L_k, D_K], v: [B, H_kv, L_k, D_V]  (fp16 or bf16, MPS)
+device = "mps"
+dtype = torch.bfloat16  # or torch.float16
+
+# 1. FlashAttention (MHA / GQA / MLA) — Dense, Causal, Block-Causal, SWA + Attention Sinks
+q = torch.randn(2, 32, 4096, 128, device=device, dtype=dtype)  # [B, H_q, L_q, D_K]
+k = torch.randn(2, 8,  4096, 128, device=device, dtype=dtype)  # [B, H_kv, L_k, D_K]
+v = torch.randn(2, 8,  4096, 128, device=device, dtype=dtype)  # [B, H_kv, L_k, D_V]
+
 out = hari.flash_attention(q, k, v)                                        # Dense
 out = hari.flash_attention(q, k, v, is_causal=True)                        # Causal (bottom_right)
 out = hari.flash_attention(q, k, v, block_causal_size=64)                  # Block-Causal (P=64)
 out = hari.flash_attention(q, k, v, window_size=(512, 0), sink_tokens=4)   # StreamingLLM (SWA+Sink)
 
-# Variable-length packed documents (single dispatch, zero cross-document leakage)
+# 2. Variable-length packed documents (single dispatch, zero cross-document leakage)
+cu_seqlens = torch.tensor([0, 512, 1536, 4096], device=device, dtype=torch.int32)
+q_pack = torch.randn(4096, 32, 128, device=device, dtype=dtype)  # [total_q, H_q, D_K]
+k_pack = torch.randn(4096, 8,  128, device=device, dtype=dtype)  # [total_k, H_kv, D_K]
+v_pack = torch.randn(4096, 8,  128, device=device, dtype=dtype)  # [total_k, H_kv, D_V]
+
 out_pack = hari.flash_attention_varlen(
     q_pack, k_pack, v_pack,
-    cu_seqlens_q, cu_seqlens_k,
-    max_seqlen_q, max_seqlen_k,
-    is_causal=True,
-    window_size=(256, 0),
-    sink_tokens=4,
+    cu_seqlens, cu_seqlens,
+    max_seqlen_q=2560, max_seqlen_k=2560,
+    is_causal=True, window_size=(256, 0), sink_tokens=4,
 )
 
-# General-purpose Apple Silicon / Metal 4 operators (cached kernels, MPS tensors)
-y_norm = hari.rmsnorm(x, weight, eps=1e-6)
-y_act  = hari.silu_mul(gate, up)
-y_prob = hari.softmax(logits)
-y_mm   = hari.gemm(a, b)
-y_add  = hari.vector_add(u, v)
+# 3. General-purpose Metal 4 operators
+x = torch.randn(2048, 4096, device=device, dtype=torch.float16)
+w = torch.ones(4096, device=device, dtype=torch.float16)
+y_norm = hari.rmsnorm(x, w, eps=1e-6)
+y_prob = hari.softmax(x)
+
+gate = torch.randn(2048, 4096, device=device, dtype=torch.float16)
+up   = torch.randn(2048, 4096, device=device, dtype=torch.float16)
+y_act = hari.silu_mul(gate, up)
+
+a = torch.randn(2048, 2048, device=device, dtype=torch.float16)
+b = torch.randn(2048, 2048, device=device, dtype=torch.float16)
+y_mm = hari.gemm(a, b)
 ```
 
 ### Operator Coverage
@@ -85,11 +104,11 @@ y_add  = hari.vector_add(u, v)
 
 ## Architecture
 
-Hari cleanly separates shared Metal 4 runtime infrastructure (`hari.runtime`) from modular operator families (`hari.ops`). Inside `hari.ops.attention`, FlashAttention v6 dispatches automatically between two specialized Metal 4 engines depending on `D_V`, sharing a single `@lru_cache` runtime metadata protocol so changing sequence lengths, batch sizes, head counts, or masking modes triggers **zero shader recompilation**:
+Hari cleanly separates shared Metal 4 runtime infrastructure (`hari.runtime`) from modular operator families (`hari.ops`). Inside `hari.ops.attention`, FlashAttention dispatches automatically between two specialized Metal 4 engines depending on `D_V`, sharing a single `@lru_cache` runtime metadata protocol so changing sequence lengths, batch sizes, head counts, or masking modes triggers **zero shader recompilation**:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
-  <img src="docs/images/architecture-light.svg" width="940" alt="Dual-Engine FlashAttention v6 Architecture and 3-Segment Scheduling">
+  <img src="docs/images/architecture-light.svg" width="940" alt="Dual-Engine Metal 4 FlashAttention Architecture and 3-Segment Scheduling">
 </picture>
 
 - **Engine A (`engine_tilelang.py`, `D_V <= 64` or `D_V = 96`) — Pure TileLang 0-SMEM / 0-Barrier:** Keeps `Q` pre-scaled and `O` resident in warp cooperative-tensor registers (`__pct_c2/c3`), runs 4-lane `simd_shuffle_xor` online softmax, uses **0 bytes of threadgroup memory** and **0 barriers**, and serves all masking modes from a single compiled shader.
@@ -97,11 +116,11 @@ Hari cleanly separates shared Metal 4 runtime infrastructure (`hari.runtime`) fr
 
 Full design details are in [docs/architecture.md](docs/architecture.md). To add a new operator family to `hari.ops`, see [docs/adding-an-op.md](docs/adding-an-op.md).
 
-### Optimization Evolution (v1 → v6)
+### Optimization Trajectory
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/evolution-dark.svg">
-  <img src="docs/images/evolution-light.svg" width="880" alt="FlashAttention v1 to v6 Optimization Trajectory on Apple M5 Max">
+  <img src="docs/images/evolution-light.svg" width="880" alt="FlashAttention Optimization Trajectory on Apple M5 Max">
 </picture>
 
 ## Benchmarks
@@ -191,7 +210,7 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 │   │   ├── device.py                # Apple Silicon / Metal 4 detection, SystemInfo
 │   │   └── metal.py                 # MetalKernelRunner, MetalDynamicKernel (BF16 patch, reorder)
 │   ├── ops/                         # Modular operator families (add new ops here)
-│   │   ├── attention/               # Dual-Engine FlashAttention v6
+│   │   ├── attention/               # Dual-Engine Metal 4 FlashAttention
 │   │   │   ├── common.py            # Shared constants, MSL macros, window normalization
 │   │   │   ├── engine_tilelang.py   # Engine A: Pure TileLang 0-SMEM / 0-Barrier (D_V <= 64, 96)
 │   │   │   ├── engine_mpp.py        # Engine B: Metal 4 Hybrid MPP 4-warp + reduce_rows (D_V >= 128)
@@ -204,11 +223,11 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 │   └── bench/
 │       └── harness.py               # Verification, MPS timing, Rich table & JSON export
 ├── benchmarks/
-│   ├── attention.py                 # Attention v6 benchmark suite (--mode, --dtype, --json)
+│   ├── attention.py                 # FlashAttention benchmark suite (--mode, --dtype, --json)
 │   ├── primitives.py                # Elementwise, Norm, Reduction & GEMM benchmarks
 │   └── inspect_msl.py               # Dump generated MSL for primitives & Engine A / B
 ├── docs/
-│   ├── architecture.md              # Dual-Engine architecture, 3-segment scheduling, v1->v6
+│   ├── architecture.md              # Dual-Engine architecture, 3-segment scheduling, optimization stages
 │   ├── adding-an-op.md              # Contributor guide: adding a new operator to hari.ops
 │   ├── tilelang-metal4-notes.md     # M5 Max MAMF ceiling & TileLang 0.1.16 Metal 4 notes
 │   └── images/                      # Stdlib-only dual-theme SVG generators + 12 SVGs
@@ -227,8 +246,8 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 # Run the full 165-test FP16 & BF16 verification suite on MPS
 .venv/bin/python -m pytest
 
-# Benchmark FlashAttention v6 (modes: dense, causal, block-causal, swa, varlen, swa-varlen, all)
-.venv/bin/python benchmarks/attention.py --mode all --dtype both --json results/attn_v6.json
+# Benchmark FlashAttention (modes: dense, causal, block-causal, swa, varlen, swa-varlen, all)
+.venv/bin/python benchmarks/attention.py --mode all --dtype both --json results/attention.json
 
 # Benchmark primitives (elementwise, reduction, GEMM Metal 3 & Metal 4)
 .venv/bin/python benchmarks/primitives.py --suite all --json results/primitives.json

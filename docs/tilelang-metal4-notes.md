@@ -15,7 +15,7 @@ Apple does not publish raw GPU clock or TFLOPS specifications for M5 Max. Combin
 | Measured MAMF GEMM Peak (PyTorch MPS, FP16) | **58.8 TF** median (**62.2 TF** max) | Local MAMF finder across square/rectangular shapes |
 | Measured MAMF GEMM Peak (PyTorch MPS, BF16) | **59.9 TF** median (**61.6 TF** max) | Native `bfloat × bfloat -> float` (`MPPTensorOpsMatMul2d.h`) |
 | Measured MAMF GEMM Peak (MLX, BF16 / FP16) | **59.2 TF** BF16 / **50.5 TF** FP16 | Local MAMF finder comparison |
-| **Our FlashAttention v6 Peak (Dense / Blk-Causal)** | **53.61 TF** Dense / **52.65 TF** Blk-Causal | **89.5% of MAMF GEMM**, **1.07× / 2.63× PyTorch 2.15** |
+| **Hari FlashAttention Peak (Dense / Blk-Causal)** | **53.61 TF** Dense / **52.65 TF** Blk-Causal | **89.5% of MAMF GEMM**, **1.07× / 2.63× PyTorch 2.15** |
 
 **Key takeaway on BF16:** On M5 Max Metal 4, BF16 is **full native speed** — Apple's `<MetalPerformancePrimitives/MPPTensorOpsMatMul2d.h>` implements native `bfloat × bfloat -> float` cooperative MMA instructions, and in MAMF sweeps BF16 is actually slightly more consistent than FP16 at large shapes (`59.9 TF` vs `58.8 TF` median).
 

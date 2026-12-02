@@ -17,14 +17,14 @@ from draw import Svg, axis_x, chip, legend, panel, width, write_figures
 # Verified benchmark data (Apple M5 Max, 40-core GPU, 128 GB / 614 GB/s)
 # ---------------------------------------------------------------------------
 
-# v1 -> v6 FP16 evolution on key shapes (TFLOPS)
+# Step-by-step FP16 optimization stages on key shapes (TFLOPS)
 EVOLUTION = [
-    ("v1", "Scalar tile\nbaseline", 1.65, 1.86, 1.95),
-    ("v2", "Cooperative\nQ@K^T MMA", 3.80, 4.50, 5.03),
-    ("v3", "Zero-SMEM\n0-barrier", 8.01, 7.65, 7.37),
-    ("v4", "Reg-resident\nQ & O", 20.52, 16.73, 16.58),
-    ("v5", "Hybrid MPP\n2-warp Q@K", 41.37, 29.42, 26.10),
-    ("v6", "4-warp MPP +\nHW reduce_rows", 53.61, 43.20, 43.70),
+    ("Stage 1", "Scalar tile\nbaseline", 1.65, 1.86, 1.95),
+    ("Stage 2", "Cooperative\nQ@K^T MMA", 3.80, 4.50, 5.03),
+    ("Stage 3", "Zero-SMEM\n0-barrier", 8.01, 7.65, 7.37),
+    ("Stage 4", "Reg-resident\nQ & O", 20.52, 16.73, 16.58),
+    ("Stage 5", "Hybrid MPP\n2-warp Q@K", 41.37, 29.42, 26.10),
+    ("Stage 6", "4-warp MPP +\nHW reduce_rows", 53.61, 43.20, 43.70),
 ]
 
 # Dense & Causal (FP16 & BF16) — TFLOPS: (label, shape_sub, pt_fp16, tl_fp16, pt_bf16, tl_bf16)
@@ -86,12 +86,12 @@ GEMM_PRIMITIVES = [
 
 
 # ---------------------------------------------------------------------------
-# Figure 0: Apple M5 Max 40-Core GPU Architecture & FlashAttention v6 Teaser
+# Figure 0: Apple M5 Max 40-Core GPU Architecture & FlashAttention Teaser
 # ---------------------------------------------------------------------------
 
 def draw_teaser(theme: str) -> str:
     W = 1040
-    s = Svg(theme, "Apple M5 Max 40-Core GPU Metal 4 Architecture and FlashAttention v6 mapping", W)
+    s = Svg(theme, "Hari — Apple M5 Max 40-Core GPU Metal 4 Architecture and FlashAttention mapping", W)
     c = s.c
 
     # Outer header band
@@ -260,7 +260,7 @@ def draw_teaser(theme: str) -> str:
     s.rect(gx0, gy_bar, gx1 - gx0, bar_h, c["cell"], c["line"], rx=4, sw=1.0)
     # Metal 3 fill (14.65 TF)
     s.rect(gx0, gy_bar, 14.65 * kx, bar_h, c["g"][1], c["g"][0], rx=3, sw=0.8)
-    # FlashAttention v6 fill (53.61 TF)
+    # Hari FlashAttention fill (53.61 TF)
     s.rect(gx0 + 14.65 * kx, gy_bar, (53.61 - 14.65) * kx, bar_h, c["b"][1], c["b"][0], rx=0, sw=0.9)
     # Outer highlight frame up to 53.61 TF
     s.rect(gx0, gy_bar, 53.61 * kx, bar_h, "none", c["b"][0], rx=3, sw=1.4)
@@ -268,7 +268,7 @@ def draw_teaser(theme: str) -> str:
     # Milestone ticks (staggered top/bottom so zero collisions!)
     top_marks = [
         (14.65, "M3 GEMM 14.7", "g"),
-        (53.61, "FlashAttn v6 · 53.6 TF", "b"),
+        (53.61, "Hari FlashAttn · 53.6 TF", "b"),
         (68.0, "HW ~68 TF", "y"),
     ]
     bot_marks = [
@@ -299,7 +299,7 @@ def draw_teaser(theme: str) -> str:
     s.text(
         gx0,
         by + bh - 12,
-        "PyTorch 2.15 SDPA dense peaks at 50.25 TF; v6 reaches 53.61 TF (1.07×) FP16 & 53.13 TF (1.06×) BF16.",
+        "PyTorch 2.15 SDPA dense peaks at 50.25 TF; Hari reaches 53.61 TF (1.07×) FP16 & 53.13 TF (1.06×) BF16.",
         10.0,
         c["mute"],
     )
@@ -342,7 +342,7 @@ def draw_teaser(theme: str) -> str:
 
 def draw_architecture(theme: str) -> str:
     W = 940
-    s = Svg(theme, "Metal 4 FlashAttention v6 dual-engine architecture and 3-segment scheduling", W)
+    s = Svg(theme, "Metal 4 FlashAttention dual-engine architecture and 3-segment scheduling", W)
     c = s.c
 
     # Panel 1: Dual-Engine Dataflow
@@ -511,13 +511,13 @@ def draw_architecture(theme: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Figure 3: Optimization Evolution (v1 -> v6)
+# Figure 3: Optimization Trajectory (Stage 1 -> Stage 6)
 # ---------------------------------------------------------------------------
 
 def draw_evolution(theme: str) -> str:
     W = 880
     H = 446
-    s = Svg(theme, "FlashAttention optimization evolution v1 to v6 on Apple M5 Max", W)
+    s = Svg(theme, "FlashAttention optimization trajectory on Apple M5 Max", W)
     c = s.c
 
     panel(
@@ -526,7 +526,7 @@ def draw_evolution(theme: str) -> str:
         14,
         W - 32,
         H - 28,
-        "FlashAttention v1 → v6 Trajectory on Apple M5 Max (FP16)",
+        "FlashAttention Optimization Trajectory on Apple M5 Max (FP16)",
         "b",
         "1.65 → 53.61 TF (32.5×) · 89.5% of MAMF peak",
     )
@@ -574,7 +574,7 @@ def draw_evolution(theme: str) -> str:
         s.rule(x0, yy, x1, yy, sw=1.3, dash=dash, colour=c[clr][0], layer=1)
         s.text(x0 + 8, yy - 5, lbl, 10.4, c[clr][0], bold=True)
 
-    # X positions for v1..v6
+    # X positions for Stage 1..6
     n = len(EVOLUTION)
     pad = 46
     xs = [x0 + pad + i * ((x1 - x0 - 2 * pad) / (n - 1)) for i in range(n)]
@@ -610,14 +610,14 @@ def draw_evolution(theme: str) -> str:
         s.circle(cx, ym, 3.8, c["w"][0], c["bg"], sw=1.2)
         s.circle(cx, yg, 5.0, c["b"][0], c["bg"], sw=1.6)
         s.text(cx, yg - 9, f"{gqa:.2f}", 11.2, c["b"][0], bold=True, anchor="middle")
-        if ver == "v6":
+        if ver == "Stage 6":
             s.text(cx + 12, yd + 3, f"{d64:.1f}", 10.2, c["m"][0], bold=True)
             s.text(cx + 12, ym + 13, f"{mha:.1f}", 10.2, c["w"][0], bold=True)
 
     s.text(
         30,
         H - 22,
-        "v1–v3 measured on gqa-2k-d128 (4K matched within 2%); v4–v6 on gqa-4k-d128. Peak v6 dense hit 53.61 TF (1.07× PT).",
+        "Stages 1–3 measured on gqa-2k-d128 (4K matched within 2%); Stages 4–6 on gqa-4k-d128. Peak dense hit 53.61 TF (1.07× PT).",
         10.8,
         c["mute"],
     )
@@ -683,7 +683,7 @@ def _grouped_tflops_panel(
 
 def draw_attention(theme: str) -> str:
     W = 880
-    s = Svg(theme, "FlashAttention v6 Dense, Causal & Block-Causal TFLOPS vs PyTorch 2.15 MPS", W)
+    s = Svg(theme, "Hari Metal 4 FlashAttention Dense, Causal & Block-Causal TFLOPS vs PyTorch 2.15 MPS", W)
     y = _grouped_tflops_panel(
         s,
         14,
