@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="690" viewBox="0 0 940 690" role="img">
+<title>Metal 4 FlashAttention v6 dual-engine architecture and 3-segment scheduling</title>
+<defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b7c83"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf3989"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker></defs>
+<rect width="940" height="690" rx="8" fill="#ffffff"/>
+<rect x="16.0" y="14.0" width="908.0" height="344.0" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.1"/>
+<rect x="16.0" y="372.0" width="908.0" height="304.0" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.1"/>
+<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1b7c83" text-anchor="start" xml:space="preserve">1. Dual-Engine Dispatch &amp; On-Chip Dataflow</text>
+<text x="910.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e" text-anchor="end" xml:space="preserve">Zero recompile across (B, H, Lq, Lk, mask, SWA, varlen)</text>
+<rect x="32.0" y="56.0" width="168.0" height="250.0" rx="6" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+<text x="44.0" y="78.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">flash_attention*</text>
+<text x="44.0" y="94.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11" fill="#59636e" text-anchor="start" xml:space="preserve">FP16 / BF16 · MPS</text>
+<rect x="42.0" y="106.0" width="148.0" height="36.0" rx="5" fill="#f6f8fa" stroke="#656d76" stroke-width="1.2"/>
+<text x="51.0" y="122.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Q, K, V</text>
+<text x="51.0" y="137.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">device unified RAM</text>
+<rect x="42.0" y="152.0" width="148.0" height="36.0" rx="5" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+<text x="51.0" y="168.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">meta[16]</text>
+<text x="51.0" y="183.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">cached @lru_cache</text>
+<rect x="42.0" y="198.0" width="148.0" height="36.0" rx="5" fill="#ffeff7" stroke="#bf3989" stroke-width="1.2"/>
+<text x="51.0" y="214.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">doc_desc</text>
+<text x="51.0" y="229.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">varlen (B_doc, offsets)</text>
+<text x="44.0" y="258.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Shader cache key:</text>
+<text x="44.0" y="274.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">(D_K, D_V, dtype,</text>
+<text x="44.0" y="289.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve"> engine, masked)</text>
+<rect x="248.0" y="56.0" width="660.0" height="114.0" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.3"/>
+<text x="260.0" y="76.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.8" font-weight="600" fill="#0969da" text-anchor="start" xml:space="preserve">Engine A — Pure TileLang 0-SMEM / 0-Barrier Cooperative Tensor</text>
+<text x="896.0" y="76.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#0969da" text-anchor="end" xml:space="preserve">D_V &lt;= 64 or D_V = 96</text>
+<rect x="260.0" y="90.0" width="134.0" height="44.0" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="269.0" y="106.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Preload Q</text>
+<text x="269.0" y="121.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">pre-scaled in regs</text>
+<rect x="418.0" y="90.0" width="144.0" height="44.0" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="427.0" y="106.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Q @ K^T (MMA)</text>
+<text x="427.0" y="121.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">16×32×16 coop</text>
+<rect x="586.0" y="90.0" width="148.0" height="44.0" rx="5" fill="#f1e8ff" stroke="#8250df" stroke-width="1.2"/>
+<text x="595.0" y="106.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Online Softmax</text>
+<text x="595.0" y="121.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">4-lane shuffle_xor</text>
+<rect x="758.0" y="90.0" width="138.0" height="44.0" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+<text x="767.0" y="106.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">P @ V -&gt; O</text>
+<text x="767.0" y="121.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">__pct_c2/c3 regs</text>
+<text x="260.0" y="154.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">0 B threadgroup SMEM · 0 barriers · 1 unified shader (Dense, Causal, Block-Causal, SWA+Sink, Varlen)</text>
+<rect x="248.0" y="184.0" width="660.0" height="154.0" rx="6" fill="#dff5f5" stroke="#1b7c83" stroke-width="1.3"/>
+<text x="260.0" y="204.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.8" font-weight="600" fill="#1b7c83" text-anchor="start" xml:space="preserve">Engine B — Metal 4 Native Hybrid MPP (4 warps / 128 threads, BM=64, BN=64)</text>
+<text x="896.0" y="204.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#1b7c83" text-anchor="end" xml:space="preserve">D_V &gt;= 128, 128 | D_V</text>
+<rect x="260.0" y="220.0" width="144.0" height="46.0" rx="5" fill="#dff5f5" stroke="#1b7c83" stroke-width="1.2"/>
+<text x="269.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Q @ K^T</text>
+<text x="269.0" y="251.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">execution_simdgroup</text>
+<rect x="426.0" y="220.0" width="144.0" height="46.0" rx="5" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+<text x="435.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">reduce_rows</text>
+<text x="435.0" y="251.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">HW FP32 max &amp; sum</text>
+<rect x="592.0" y="220.0" width="124.0" height="46.0" rx="5" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+<text x="601.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">P_smem</text>
+<text x="601.0" y="251.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">8 KB half/bf16</text>
+<rect x="738.0" y="220.0" width="158.0" height="46.0" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+<text x="747.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">P @ V -&gt; cO</text>
+<text x="747.0" y="251.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="start" xml:space="preserve">execution_simdgroups&lt;4&gt;</text>
+<rect x="260.0" y="278.0" width="306.0" height="30.0" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+<text x="413.0" y="297.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">clean shader: branch-free (Dense &amp; 64-aligned Blk)</text>
+<rect x="580.0" y="278.0" width="316.0" height="30.0" rx="5" fill="#f1e8ff" stroke="#8250df" stroke-width="1.2"/>
+<text x="738.0" y="297.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">masked shader: 256 B row_min/max + 3-segment skip</text>
+<text x="260.0" y="326.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">0 B S_smem (scores in FP32 coop tensor) · 100% FP32 online softmax · native BF16 bfloat×bfloat→float</text>
+<text x="30.0" y="394.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#8250df" text-anchor="start" xml:space="preserve">2. 3-Segment Online-Softmax Schedule (Causal · Block-Causal · SWA+Sink · Varlen)</text>
+<text x="910.0" y="394.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e" text-anchor="end" xml:space="preserve">0 divisions · fast-math safe</text>
+<text x="126.0" y="414.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">Key / Value tiles (BN = 64)</text>
+<text x="30.0" y="516.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="end" xml:space="preserve">Q</text>
+<rect x="39.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="49.0" y="442.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="61.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="83.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="105.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="127.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="149.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="171.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="193.0" y="429.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="49.0" y="464.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="61.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="71.0" y="464.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="83.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="105.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="127.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="149.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="171.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="193.0" y="451.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="49.0" y="486.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="61.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="71.0" y="486.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="83.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="93.0" y="486.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="105.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="127.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="149.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="171.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="193.0" y="473.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="49.0" y="508.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="61.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="71.0" y="508.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="83.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="93.0" y="508.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="105.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="115.0" y="508.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="127.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="149.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="171.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="193.0" y="495.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="0.9"/>
+<text x="49.0" y="530.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">S</text>
+<rect x="61.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="71.0" y="530.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="83.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="93.0" y="530.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="105.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="115.0" y="530.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="127.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="137.0" y="530.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="149.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="171.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="193.0" y="517.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="0.9"/>
+<text x="49.0" y="552.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">S</text>
+<rect x="61.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="71.0" y="552.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="83.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="93.0" y="552.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="105.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="115.0" y="552.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="127.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="137.0" y="552.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="149.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="159.0" y="552.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="171.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="193.0" y="539.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="0.9"/>
+<text x="49.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">S</text>
+<rect x="61.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="71.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="83.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="93.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="105.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="115.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="127.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="137.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="149.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="159.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="171.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="181.0" y="574.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="193.0" y="561.0" width="20.0" height="20.0" rx="2" fill="#eaeef2" stroke="#d1d9e0" stroke-width="0.9"/>
+<rect x="39.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="0.9"/>
+<text x="49.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">S</text>
+<rect x="61.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="71.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="83.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="93.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="105.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="115.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="127.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#ffffff" stroke="#d1d9e0" stroke-width="0.9"/>
+<text x="137.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#59636e" text-anchor="middle" xml:space="preserve">×</text>
+<rect x="149.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="159.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="171.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="0.9"/>
+<text x="181.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">F</text>
+<rect x="193.0" y="583.0" width="20.0" height="20.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="0.9"/>
+<text x="203.0" y="596.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="600" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<rect x="34.0" y="612.0" width="12.0" height="12.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="1"/>
+<text x="51.0" y="622.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" fill="#1f2328" text-anchor="start" xml:space="preserve">S: Sink</text>
+<rect x="136.0" y="612.0" width="12.0" height="12.0" rx="2" fill="#d8dee4" stroke="#656d76" stroke-width="1"/>
+<text x="153.0" y="622.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" fill="#1f2328" text-anchor="start" xml:space="preserve">×: Skipped gap</text>
+<rect x="34.0" y="632.0" width="12.0" height="12.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="1"/>
+<text x="51.0" y="642.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" fill="#1f2328" text-anchor="start" xml:space="preserve">B: Boundary</text>
+<rect x="136.0" y="632.0" width="12.0" height="12.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="1"/>
+<text x="153.0" y="642.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" fill="#1f2328" text-anchor="start" xml:space="preserve">F: Branch-free</text>
+<text x="258.0" y="430.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">How one Query tile (64 rows) executes in Engine B (masked shader):</text>
+<rect x="258.0" y="442.0" width="652.0" height="48.0" rx="5" fill="#fff8c5" stroke="#9a6700" stroke-width="1.1"/>
+<text x="268.0" y="458.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#9a6700" text-anchor="start" xml:space="preserve">Precompute (once per threadgroup)</text>
+<text x="268.0" y="472.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#1f2328" text-anchor="start" xml:space="preserve">Fill 256 B threadgroup table row_min_k[64] / row_max_k[64] for Causal, Block-Causal P,</text>
+<text x="268.0" y="485.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">SWA (W_L, W_R), and Varlen doc bounds — zero integer divisions in any KV loop.</text>
+<rect x="258.0" y="497.0" width="652.0" height="48.0" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.1"/>
+<text x="268.0" y="513.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#1a7f37" text-anchor="start" xml:space="preserve">Loop 1 — Branch-Free Interior [kv_full_start, kv_full_end)</text>
+<text x="268.0" y="527.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#1f2328" text-anchor="start" xml:space="preserve">Every (q, k) inside this span is guaranteed unmasked → skips all score-mask checks.</text>
+<text x="268.0" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">Delivers near-dense throughput (~50.24 TF on 8K Causal, 52.65 TF on Block-Causal).</text>
+<rect x="258.0" y="552.0" width="652.0" height="48.0" rx="5" fill="#f1e8ff" stroke="#8250df" stroke-width="1.1"/>
+<text x="268.0" y="568.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#8250df" text-anchor="start" xml:space="preserve">Loop 2 — Compact 3-Segment Boundary &amp; Sink</text>
+<text x="268.0" y="582.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#1f2328" text-anchor="start" xml:space="preserve">Walks only: (1) Sink [0, sink_hi), (2) Left window edge [win_start, kv_full_start),</text>
+<text x="268.0" y="595.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">(3) Right diagonal [kv_full_end, kv_end). Skips dead gap [sink_hi, win_start) completely.</text>
+<rect x="258.0" y="607.0" width="652.0" height="48.0" rx="5" fill="#dff5f5" stroke="#1b7c83" stroke-width="1.1"/>
+<text x="268.0" y="623.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#1b7c83" text-anchor="start" xml:space="preserve">Online-Softmax Commutativity &amp; Fast-Math Safety</text>
+<text x="268.0" y="637.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#1f2328" text-anchor="start" xml:space="preserve">Associative rescaling lets interior tiles run before boundary/sink tiles with exact results.</text>
+<text x="268.0" y="650.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#59636e" text-anchor="start" xml:space="preserve">_MASK_VAL = -1e35f with _M_INIT = -1e20f avoids Metal fast-math NaNs on fully masked rows.</text>
+<line x1="396.0" y1="112.0" x2="416.0" y2="112.0" stroke="#0969da" stroke-width="1.7" marker-end="url(#hw)"/>
+<line x1="564.0" y1="112.0" x2="584.0" y2="112.0" stroke="#0969da" stroke-width="1.7" marker-end="url(#hw)"/>
+<line x1="736.0" y1="112.0" x2="756.0" y2="112.0" stroke="#0969da" stroke-width="1.7" marker-end="url(#hw)"/>
+<line x1="406.0" y1="243.0" x2="424.0" y2="243.0" stroke="#1b7c83" stroke-width="1.7" marker-end="url(#hb)"/>
+<line x1="572.0" y1="243.0" x2="590.0" y2="243.0" stroke="#9a6700" stroke-width="1.7" marker-end="url(#hy)"/>
+<line x1="718.0" y1="243.0" x2="736.0" y2="243.0" stroke="#1a7f37" stroke-width="1.7" marker-end="url(#hr)"/>
+<path d="M200.0,128.0 L224.0,128.0 L224.0,112.0 L245.0,112.0" fill="none" stroke="#0969da" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#hw)"/>
+<path d="M200.0,232.0 L224.0,232.0 L224.0,252.0 L245.0,252.0" fill="none" stroke="#1b7c83" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#hb)"/>
+</svg>

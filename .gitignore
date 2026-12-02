@@ -1,0 +1,19 @@
+# Python / virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# TileLang & benchmark artifacts
+.cache/
+results/
+tmp/
+*.air
+*.metallib
+
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/

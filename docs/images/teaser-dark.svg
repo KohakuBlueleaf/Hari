@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560" role="img">
+<title>Apple M5 Max 40-Core GPU Metal 4 Architecture and FlashAttention v6 mapping</title>
+<defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#39c5cf"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a371f7"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4493f8"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#db61a2"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1040" height="560" rx="8" fill="#0d1117"/>
+<rect x="20.0" y="44.0" width="520.0" height="336.0" rx="7" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<rect x="34.0" y="154.0" width="236.0" height="166.0" rx="5" fill="#0d1117" stroke="#3d444d" stroke-width="1.0"/>
+<rect x="290.0" y="154.0" width="236.0" height="166.0" rx="5" fill="#0d1117" stroke="#3d444d" stroke-width="1.0"/>
+<rect x="576.0" y="44.0" width="444.0" height="336.0" rx="7" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<rect x="20.0" y="394.0" width="1000.0" height="152.0" rx="7" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="20.0" y="30.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16.5" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari — Apple M5 Max 40-Core Metal 4 GPU Architecture</text>
+<text x="1020.0" y="30.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" fill="#9198a1" text-anchor="end" xml:space="preserve">40 cores · Neural Accelerators · 128 GB Unified Memory (614 GB/s) · ~66–70 TF peak</text>
+<text x="34.0" y="66.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.0" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">40-Core GPU Grid (wave-scheduled across all cores)</text>
+<text x="526.0" y="66.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" fill="#9198a1" text-anchor="end" xml:space="preserve">e.g. gqa-4k: 4,096 threadgroups</text>
+<rect x="34.0" y="78.0" width="492.0" height="26.0" rx="4" fill="#2d3540" stroke="#6e7681" stroke-width="1.0"/>
+<text x="280.0" y="95.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">128 GB Unified Memory  ·  512-bit LPDDR5X  ·  614 GB/s</text>
+<rect x="34.0" y="110.0" width="492.0" height="24.0" rx="4" fill="#2e2508" stroke="#e3b341" stroke-width="1.0"/>
+<text x="280.0" y="125.5" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#e3b341" text-anchor="middle" xml:space="preserve">System-Level Cache (SLC)  —  GQA K, V tiles shared across 4 Q-head groups</text>
+<text x="42.0" y="169.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#9198a1" text-anchor="start" xml:space="preserve">GPU Half 0  (20 cores · 20 Neural Accel.)</text>
+<rect x="42.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="62.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C00</text>
+<rect x="47.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="62.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="87.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="107.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C01</text>
+<rect x="92.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="107.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="132.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="152.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C02</text>
+<rect x="137.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="152.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="177.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="197.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C03</text>
+<rect x="182.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="197.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="222.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="242.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C04</text>
+<rect x="227.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="242.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="42.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="62.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C05</text>
+<rect x="47.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="62.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="87.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="107.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C06</text>
+<rect x="92.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="107.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="132.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="152.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C07</text>
+<rect x="137.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="152.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="177.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="197.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C08</text>
+<rect x="182.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="197.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="222.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="242.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C09</text>
+<rect x="227.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="242.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="42.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="62.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C10</text>
+<rect x="47.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="62.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="87.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="107.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C11</text>
+<rect x="92.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="107.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="132.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="152.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C12</text>
+<rect x="137.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="152.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="177.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="197.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C13</text>
+<rect x="182.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="197.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="222.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="242.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C14</text>
+<rect x="227.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="242.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="42.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="62.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C15</text>
+<rect x="47.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="62.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="87.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="107.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C16</text>
+<rect x="92.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="107.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="132.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="152.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C17</text>
+<rect x="137.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="152.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="177.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="197.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C18</text>
+<rect x="182.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="197.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="222.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="242.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C19</text>
+<rect x="227.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="242.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<text x="298.0" y="169.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#9198a1" text-anchor="start" xml:space="preserve">GPU Half 1  (20 cores · 20 Neural Accel.)</text>
+<rect x="298.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="318.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C20</text>
+<rect x="303.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="318.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="343.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="363.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C21</text>
+<rect x="348.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="363.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="388.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="408.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C22</text>
+<rect x="393.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="408.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="433.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="453.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C23</text>
+<rect x="438.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="453.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="478.0" y="176.0" width="40.0" height="31.0" rx="3" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.0"/>
+<text x="498.0" y="188.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C24</text>
+<rect x="483.0" y="194.0" width="30.0" height="7.0" rx="1.5" fill="#a371f7" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="498.0" y="200.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="298.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="318.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C25</text>
+<rect x="303.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="318.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="343.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="363.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C26</text>
+<rect x="348.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="363.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="388.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="408.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C27</text>
+<rect x="393.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="408.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="433.0" y="212.0" width="40.0" height="31.0" rx="3" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.0"/>
+<text x="453.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C28</text>
+<rect x="438.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#3fb950" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="453.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="476.5" y="210.5" width="43.0" height="34.0" rx="4" fill="#6b3a14" stroke="#f0883e" stroke-width="2.0"/>
+<text x="498.0" y="224.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C29</text>
+<rect x="483.0" y="230.0" width="30.0" height="7.0" rx="1.5" fill="#f0883e" stroke="none" stroke-width="1" fill-opacity="0.85"/>
+<text x="498.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="298.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="318.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C30</text>
+<rect x="303.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="318.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="343.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="363.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C31</text>
+<rect x="348.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="363.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="388.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="408.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C32</text>
+<rect x="393.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="408.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="433.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="453.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C33</text>
+<rect x="438.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="453.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="478.0" y="248.0" width="40.0" height="31.0" rx="3" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="498.0" y="260.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C34</text>
+<rect x="483.0" y="266.0" width="30.0" height="7.0" rx="1.5" fill="#39c5cf" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="498.0" y="272.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="298.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="318.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C35</text>
+<rect x="303.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="318.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="343.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="363.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C36</text>
+<rect x="348.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="363.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="388.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="408.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C37</text>
+<rect x="393.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="408.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="433.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="453.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C38</text>
+<rect x="438.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="453.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="478.0" y="284.0" width="40.0" height="31.0" rx="3" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="498.0" y="296.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#e6edf3" text-anchor="middle" xml:space="preserve">C39</text>
+<rect x="483.0" y="302.0" width="30.0" height="7.0" rx="1.5" fill="#4493f8" stroke="none" stroke-width="1" fill-opacity="0.55"/>
+<text x="498.0" y="308.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="6.8" font-weight="600" fill="#0d1117" text-anchor="middle" xml:space="preserve">NA</text>
+<rect x="34.0" y="329.0" width="11.0" height="11.0" rx="2" fill="#14555a" stroke="#39c5cf" stroke-width="1"/>
+<text x="49.0" y="338.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.6" fill="#e6edf3" text-anchor="start" xml:space="preserve">GQA Groups 0–3 (40 cores)</text>
+<rect x="203.8" y="329.0" width="11.0" height="11.0" rx="2" fill="#1d4b99" stroke="#4493f8" stroke-width="1"/>
+<text x="218.8" y="338.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.6" fill="#e6edf3" text-anchor="start" xml:space="preserve">NA: Neural Accel.</text>
+<rect x="326.9" y="329.0" width="11.0" height="11.0" rx="2" fill="#6b3a14" stroke="#f0883e" stroke-width="1"/>
+<text x="341.9" y="338.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.6" fill="#e6edf3" text-anchor="start" xml:space="preserve">Zoomed core</text>
+<text x="34.0" y="369.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" fill="#9198a1" text-anchor="start" xml:space="preserve">Grid (Q_tiles, B×H_q) saturates all 40 cores; causal/SWA dead tiles early-skip without loading K, V.</text>
+<text x="590.0" y="66.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.0" font-weight="600" fill="#f0883e" text-anchor="start" xml:space="preserve">Inside 1 GPU Core (Metal 4)</text>
+<text x="1006.0" y="66.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.4" fill="#9198a1" text-anchor="end" xml:space="preserve">4 warps · 128 th · 64×64</text>
+<rect x="590.0" y="80.0" width="416.0" height="68.0" rx="5" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.2"/>
+<text x="600.0" y="97.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">1. Q @ K^T  —  4× SIMD-Group Neural Accelerators</text>
+<text x="996.0" y="97.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">0 B S_smem</text>
+<rect x="600.0" y="105.0" width="92.0" height="34.0" rx="5" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.2"/>
+<text x="609.0" y="121.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Warp 0</text>
+<text x="609.0" y="136.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">16×64 FP32 cS</text>
+<rect x="700.0" y="105.0" width="92.0" height="34.0" rx="5" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.2"/>
+<text x="709.0" y="121.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Warp 1</text>
+<text x="709.0" y="136.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">16×64 FP32 cS</text>
+<rect x="800.0" y="105.0" width="92.0" height="34.0" rx="5" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.2"/>
+<text x="809.0" y="121.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Warp 2</text>
+<text x="809.0" y="136.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">16×64 FP32 cS</text>
+<rect x="900.0" y="105.0" width="92.0" height="34.0" rx="5" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.2"/>
+<text x="909.0" y="121.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Warp 3</text>
+<text x="909.0" y="136.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">16×64 FP32 cS</text>
+<rect x="590.0" y="166.0" width="416.0" height="68.0" rx="5" fill="#2e2508" stroke="#e3b341" stroke-width="1.2"/>
+<text x="600.0" y="183.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#e3b341" text-anchor="start" xml:space="preserve">2. Online Softmax &amp; On-Chip Threadgroup SRAM</text>
+<text x="996.0" y="183.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#e3b341" text-anchor="end" xml:space="preserve">8.25 KB total</text>
+<rect x="600.0" y="191.0" width="166.0" height="34.0" rx="5" fill="#2e2508" stroke="#e3b341" stroke-width="1.2"/>
+<text x="609.0" y="207.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.2" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">HW reduce_rows</text>
+<text x="609.0" y="222.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">exact FP32 max &amp; sum</text>
+<rect x="786.0" y="191.0" width="114.0" height="34.0" rx="5" fill="#2e2508" stroke="#e3b341" stroke-width="1.2"/>
+<text x="795.0" y="207.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">P_smem (8 KB)</text>
+<text x="795.0" y="222.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">64×64 fp16/bf16</text>
+<rect x="908.0" y="191.0" width="88.0" height="34.0" rx="5" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.2"/>
+<text x="917.0" y="207.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">bounds</text>
+<text x="917.0" y="222.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">256 B table</text>
+<rect x="590.0" y="252.0" width="416.0" height="58.0" rx="5" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.2"/>
+<text x="600.0" y="269.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#3fb950" text-anchor="start" xml:space="preserve">3. P @ V  —  Cooperative 4-Warp MMA (execution_simdgroups&lt;4&gt;)</text>
+<text x="600.0" y="286.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" fill="#e6edf3" text-anchor="start" xml:space="preserve">All 4 warps share P_smem × V directly into distributed FP32 cO registers</text>
+<text x="600.0" y="301.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" fill="#9198a1" text-anchor="start" xml:space="preserve">Native FP16 &amp; BF16 (bfloat×bfloat→float) · 1× final write to Unified RAM</text>
+<rect x="590.0" y="317.0" width="416.0" height="34.0" rx="5" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.0"/>
+<text x="600.0" y="331.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.4" font-weight="600" fill="#4493f8" text-anchor="start" xml:space="preserve">Engine A fast path (D_V &lt;= 64 or 96 · Pure TileLang):</text>
+<text x="600.0" y="344.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#e6edf3" text-anchor="start" xml:space="preserve">0 B threadgroup SMEM · 0 barriers · Q &amp; O stay in warp registers (45.2 TF)</text>
+<text x="34.0" y="416.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.0" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Measured Full-Chip Efficiency on Apple M5 Max (40 Cores · FP16 / BF16)</text>
+<text x="1006.0" y="416.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">89.5% of achievable MAMF GEMM peak</text>
+<rect x="34.0" y="450.0" width="486.0" height="20.0" rx="4" fill="#21262d" stroke="#3d444d" stroke-width="1.0"/>
+<rect x="34.0" y="450.0" width="101.7" height="20.0" rx="3" fill="#30363d" stroke="#8b949e" stroke-width="0.8"/>
+<rect x="135.7" y="450.0" width="270.5" height="20.0" rx="0" fill="#14555a" stroke="#39c5cf" stroke-width="0.9"/>
+<rect x="34.0" y="450.0" width="372.2" height="20.0" rx="3" fill="none" stroke="#39c5cf" stroke-width="1.4"/>
+<text x="135.7" y="439.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#8b949e" text-anchor="middle" xml:space="preserve">M3 GEMM 14.7</text>
+<text x="403.2" y="439.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#39c5cf" text-anchor="end" xml:space="preserve">FlashAttn v6 · 53.6 TF</text>
+<text x="506.1" y="439.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#e3b341" text-anchor="end" xml:space="preserve">HW ~68 TF</text>
+<text x="366.6" y="488.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#4493f8" text-anchor="end" xml:space="preserve">M4 GEMM 48.5</text>
+<text x="453.9" y="488.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#f0883e" text-anchor="start" xml:space="preserve">MAMF 59.9 TF</text>
+<text x="34.0" y="506.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#9198a1" text-anchor="start" xml:space="preserve">0 TF</text>
+<text x="172.9" y="506.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#9198a1" text-anchor="middle" xml:space="preserve">20 TF</text>
+<text x="311.7" y="506.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#9198a1" text-anchor="middle" xml:space="preserve">40 TF</text>
+<text x="450.6" y="506.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#9198a1" text-anchor="middle" xml:space="preserve">60 TF</text>
+<text x="34.0" y="534.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="start" xml:space="preserve">PyTorch 2.15 SDPA dense peaks at 50.25 TF; v6 reaches 53.61 TF (1.07×) FP16 &amp; 53.13 TF (1.06×) BF16.</text>
+<rect x="548.0" y="434.0" width="88.0" height="74.0" rx="5" fill="#0b2f33" stroke="#39c5cf" stroke-width="1.2"/>
+<text x="592.0" y="452.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Dense D128</text>
+<text x="592.0" y="476.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#39c5cf" text-anchor="middle" xml:space="preserve">53.61 TF</text>
+<text x="592.0" y="496.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">1.07× PT</text>
+<rect x="642.0" y="434.0" width="88.0" height="74.0" rx="5" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.2"/>
+<text x="686.0" y="452.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Block-Causal</text>
+<text x="686.0" y="476.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">52.65 TF</text>
+<text x="686.0" y="496.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">2.63× PT</text>
+<rect x="736.0" y="434.0" width="88.0" height="74.0" rx="5" fill="#3a1229" stroke="#db61a2" stroke-width="1.2"/>
+<text x="780.0" y="452.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">MLA 192/128</text>
+<text x="780.0" y="476.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#db61a2" text-anchor="middle" xml:space="preserve">36.65 TF</text>
+<text x="780.0" y="496.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">10.54× PT</text>
+<rect x="830.0" y="434.0" width="88.0" height="74.0" rx="5" fill="#2a1a4d" stroke="#a371f7" stroke-width="1.2"/>
+<text x="874.0" y="452.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">SWA-512 8K</text>
+<text x="874.0" y="476.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#a371f7" text-anchor="middle" xml:space="preserve">2.70 ms</text>
+<text x="874.0" y="496.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">10.59× PT</text>
+<rect x="924.0" y="434.0" width="88.0" height="74.0" rx="5" fill="#2d1a0c" stroke="#f0883e" stroke-width="1.2"/>
+<text x="968.0" y="452.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">SWA+Sink MLA</text>
+<text x="968.0" y="476.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#f0883e" text-anchor="middle" xml:space="preserve">0.93 ms</text>
+<text x="968.0" y="496.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">13.20× PT</text>
+<text x="548.0" y="534.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="start" xml:space="preserve">Also: Varlen 8-doc 5.14× · Fused RMSNorm 382 GB/s (10.19×) · 165/165 tests.</text>
+<line x1="158.0" y1="134.0" x2="158.0" y2="152.0" stroke="#e3b341" stroke-width="1.5" marker-end="url(#hy)"/>
+<line x1="402.0" y1="134.0" x2="402.0" y2="152.0" stroke="#e3b341" stroke-width="1.5" marker-end="url(#hy)"/>
+<path d="M519.5,227.5 L558.0,227.5 L558.0,154.0 L573.0,154.0" fill="none" stroke="#f0883e" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 2" marker-end="url(#ha)"/>
+<line x1="798.0" y1="148.0" x2="798.0" y2="164.0" stroke="#e3b341" stroke-width="1.7" marker-end="url(#hy)"/>
+<line x1="768.0" y1="208.0" x2="784.0" y2="208.0" stroke="#e3b341" stroke-width="1.5" marker-end="url(#hy)"/>
+<line x1="798.0" y1="234.0" x2="798.0" y2="250.0" stroke="#3fb950" stroke-width="1.7" marker-end="url(#hr)"/>
+<line x1="135.7" y1="443.0" x2="135.7" y2="470.0" stroke="#8b949e" stroke-width="1.3"/>
+<line x1="406.2" y1="443.0" x2="406.2" y2="470.0" stroke="#39c5cf" stroke-width="1.3"/>
+<line x1="506.1" y1="443.0" x2="506.1" y2="470.0" stroke="#e3b341" stroke-width="1.3"/>
+<line x1="370.6" y1="450.0" x2="370.6" y2="477.0" stroke="#4493f8" stroke-width="1.3" stroke-dasharray="2 2"/>
+<line x1="449.9" y1="450.0" x2="449.9" y2="477.0" stroke="#f0883e" stroke-width="1.3" stroke-dasharray="2 2"/>
+</svg>

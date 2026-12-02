@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="612" viewBox="0 0 880 612" role="img">
+<title>TileLang starter kernels on Apple M5 Max: Bandwidth and Metal 4 GEMM</title>
+<defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#39c5cf"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a371f7"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4493f8"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#db61a2"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="880" height="612" rx="8" fill="#0d1117"/>
+<rect x="16.0" y="14.0" width="848.0" height="280.0" rx="6" fill="#161b22" stroke="#3d444d" stroke-width="1.1"/>
+<line x1="196.0" y1="76.0" x2="196.0" y2="222.0" stroke="#6e7681" stroke-width="1.0"/>
+<line x1="285.7" y1="76.0" x2="285.7" y2="222.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="375.4" y1="76.0" x2="375.4" y2="222.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="465.1" y1="76.0" x2="465.1" y2="222.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="554.8" y1="76.0" x2="554.8" y2="222.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="644.4" y1="76.0" x2="644.4" y2="222.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="734.1" y1="76.0" x2="734.1" y2="222.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<rect x="16.0" y="306.0" width="848.0" height="292.0" rx="6" fill="#161b22" stroke="#3d444d" stroke-width="1.1"/>
+<line x1="196.0" y1="368.0" x2="196.0" y2="526.0" stroke="#6e7681" stroke-width="1.0"/>
+<line x1="285.7" y1="368.0" x2="285.7" y2="526.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="375.4" y1="368.0" x2="375.4" y2="526.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="465.1" y1="368.0" x2="465.1" y2="526.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="554.8" y1="368.0" x2="554.8" y2="526.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="644.4" y1="368.0" x2="644.4" y2="526.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="734.1" y1="368.0" x2="734.1" y2="526.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#4493f8" text-anchor="start" xml:space="preserve">Memory-Bound Primitives — Effective Unified Memory Bandwidth</text>
+<text x="850.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9198a1" text-anchor="end" xml:space="preserve">Apple M5 Max · 614 GB/s theoretical peak</text>
+<rect x="30.0" y="50.0" width="12.0" height="12.0" rx="2" fill="#6b3a14" stroke="#f0883e" stroke-width="1"/>
+<text x="47.0" y="60.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">PyTorch 2.15 MPS</text>
+<rect x="159.2" y="50.0" width="12.0" height="12.0" rx="2" fill="#1d4b99" stroke="#4493f8" stroke-width="1"/>
+<text x="176.2" y="60.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari (TileLang Metal)</text>
+<text x="850.0" y="60.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11" fill="#9198a1" text-anchor="end" xml:space="preserve">speedup</text>
+<text x="196.0" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">0</text>
+<text x="285.7" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">100</text>
+<text x="375.4" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">200</text>
+<text x="465.1" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">300</text>
+<text x="554.8" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">400</text>
+<text x="644.4" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">500</text>
+<text x="734.1" y="236.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">600</text>
+<text x="770.0" y="251.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="end" xml:space="preserve">GB/s (higher is better)</text>
+<text x="742.7" y="87.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e3b341" text-anchor="end" xml:space="preserve">614 GB/s peak</text>
+<text x="186.0" y="91.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">vector_add</text>
+<text x="186.0" y="104.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">16M · FP32</text>
+<rect x="196.0" y="79.0" width="417.0" height="11.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="618.0" y="88.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#f0883e" text-anchor="start" xml:space="preserve">465.0</text>
+<rect x="196.0" y="93.0" width="423.1" height="11.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="624.1" y="102.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" font-weight="600" fill="#4493f8" text-anchor="start" xml:space="preserve">471.7</text>
+<text x="850.0" y="96.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">1.01×</text>
+<text x="186.0" y="127.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">silu_mul (SwiGLU)</text>
+<text x="186.0" y="140.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">16M · FP16</text>
+<rect x="196.0" y="115.0" width="252.3" height="11.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="453.3" y="124.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#f0883e" text-anchor="start" xml:space="preserve">281.3</text>
+<rect x="196.0" y="129.0" width="379.3" height="11.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="580.3" y="138.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" font-weight="600" fill="#4493f8" text-anchor="start" xml:space="preserve">422.9</text>
+<text x="850.0" y="132.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">1.50×</text>
+<text x="186.0" y="163.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">rmsnorm</text>
+<text x="186.0" y="176.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">2048×4096 · FP16</text>
+<rect x="196.0" y="151.0" width="33.5" height="11.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="234.5" y="160.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#f0883e" text-anchor="start" xml:space="preserve">37.4</text>
+<rect x="196.0" y="165.0" width="342.2" height="11.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="543.2" y="174.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" font-weight="600" fill="#4493f8" text-anchor="start" xml:space="preserve">381.6</text>
+<text x="850.0" y="168.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">10.20×</text>
+<text x="186.0" y="199.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">softmax</text>
+<text x="186.0" y="212.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">2048×4096 · FP16</text>
+<rect x="196.0" y="187.0" width="242.7" height="11.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="443.7" y="196.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#f0883e" text-anchor="start" xml:space="preserve">270.6</text>
+<rect x="196.0" y="201.0" width="273.0" height="11.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="474.0" y="210.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" font-weight="600" fill="#4493f8" text-anchor="start" xml:space="preserve">304.4</text>
+<text x="850.0" y="204.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">1.12×</text>
+<text x="30.0" y="282.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">Fused TileLang RMSNorm avoids eager PyTorch's intermediate FP32 passes (0.088 ms vs 0.896 ms → 10.19×).</text>
+<text x="30.0" y="328.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">FP16 GEMM — Metal 3 simdgroup_matrix vs Metal 4 Cooperative Tensor</text>
+<text x="850.0" y="328.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9198a1" text-anchor="end" xml:space="preserve">M5 Max Neural Accelerators deliver 3.31× over Metal 3</text>
+<rect x="30.0" y="342.0" width="12.0" height="12.0" rx="2" fill="#6b3a14" stroke="#f0883e" stroke-width="1"/>
+<text x="47.0" y="352.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">PyTorch 2.15 MPS</text>
+<rect x="159.2" y="342.0" width="12.0" height="12.0" rx="2" fill="#14555a" stroke="#39c5cf" stroke-width="1"/>
+<text x="176.2" y="352.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari Metal 4 GG (64×64)</text>
+<rect x="332.7" y="342.0" width="12.0" height="12.0" rx="2" fill="#1d4b99" stroke="#4493f8" stroke-width="1"/>
+<text x="349.7" y="352.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari Metal 4 GG (128×128)</text>
+<rect x="518.8" y="342.0" width="12.0" height="12.0" rx="2" fill="#30363d" stroke="#8b949e" stroke-width="1"/>
+<text x="535.8" y="352.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari Metal 3 SS</text>
+<text x="850.0" y="352.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11" fill="#9198a1" text-anchor="end" xml:space="preserve">M4 / M3</text>
+<text x="196.0" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">0</text>
+<text x="285.7" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">10</text>
+<text x="375.4" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">20</text>
+<text x="465.1" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">30</text>
+<text x="554.8" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">40</text>
+<text x="644.4" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">50</text>
+<text x="734.1" y="540.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">60</text>
+<text x="770.0" y="555.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="end" xml:space="preserve">TFLOPS (higher is better)</text>
+<text x="186.0" y="391.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">1024 × 1024 × 1024</text>
+<text x="186.0" y="405.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">FP16 · M×N×K</text>
+<rect x="196.0" y="371.0" width="217.7" height="9.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="418.7" y="379.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#f0883e" text-anchor="start" xml:space="preserve">24.27</text>
+<rect x="196.0" y="382.0" width="240.3" height="9.0" rx="1.5" fill="#14555a" stroke="#39c5cf" stroke-width="0.9"/>
+<text x="441.3" y="390.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">26.79</text>
+<rect x="196.0" y="393.0" width="132.3" height="9.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="333.3" y="401.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#4493f8" text-anchor="start" xml:space="preserve">14.75</text>
+<rect x="196.0" y="404.0" width="84.8" height="9.0" rx="1.5" fill="#30363d" stroke="#8b949e" stroke-width="0.9"/>
+<text x="285.8" y="412.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#8b949e" text-anchor="start" xml:space="preserve">9.45</text>
+<text x="850.0" y="391.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">2.83×</text>
+<text x="850.0" y="405.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">1.10× PT</text>
+<text x="186.0" y="443.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">2048 × 2048 × 2048</text>
+<text x="186.0" y="457.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">FP16 · M×N×K</text>
+<rect x="196.0" y="423.0" width="323.6" height="9.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="524.6" y="431.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#f0883e" text-anchor="start" xml:space="preserve">36.08</text>
+<rect x="196.0" y="434.0" width="316.9" height="9.0" rx="1.5" fill="#14555a" stroke="#39c5cf" stroke-width="0.9"/>
+<text x="517.9" y="442.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">35.33</text>
+<rect x="196.0" y="445.0" width="259.1" height="9.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="460.1" y="453.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#4493f8" text-anchor="start" xml:space="preserve">28.89</text>
+<rect x="196.0" y="456.0" width="112.7" height="9.0" rx="1.5" fill="#30363d" stroke="#8b949e" stroke-width="0.9"/>
+<text x="313.7" y="464.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#8b949e" text-anchor="start" xml:space="preserve">12.57</text>
+<text x="850.0" y="443.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">2.81×</text>
+<text x="850.0" y="457.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">0.98× PT</text>
+<text x="186.0" y="495.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11.2" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">4096 × 4096 × 4096</text>
+<text x="186.0" y="509.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">FP16 · M×N×K</text>
+<rect x="196.0" y="475.0" width="514.8" height="9.0" rx="1.5" fill="#6b3a14" stroke="#f0883e" stroke-width="0.9"/>
+<text x="715.8" y="483.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#f0883e" text-anchor="start" xml:space="preserve">57.40</text>
+<rect x="196.0" y="486.0" width="434.8" height="9.0" rx="1.5" fill="#14555a" stroke="#39c5cf" stroke-width="0.9"/>
+<text x="635.8" y="494.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">48.48</text>
+<rect x="196.0" y="497.0" width="381.4" height="9.0" rx="1.5" fill="#1d4b99" stroke="#4493f8" stroke-width="0.9"/>
+<text x="582.4" y="505.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#4493f8" text-anchor="start" xml:space="preserve">42.52</text>
+<rect x="196.0" y="508.0" width="131.4" height="9.0" rx="1.5" fill="#30363d" stroke="#8b949e" stroke-width="0.9"/>
+<text x="332.4" y="516.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.6" fill="#8b949e" text-anchor="start" xml:space="preserve">14.65</text>
+<text x="850.0" y="495.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.4" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">3.31×</text>
+<text x="850.0" y="509.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">0.84× PT</text>
+<text x="30.0" y="586.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">At 1024³, Metal 4 64×64 reaches 26.79 TF (1.10× PyTorch). At 4096³, 48.48 TF (3.31× Metal 3's 14.65 TF).</text>
+<line x1="746.7" y1="76.0" x2="746.7" y2="222.0" stroke="#e3b341" stroke-width="1.3" stroke-dasharray="4 3"/>
+</svg>
