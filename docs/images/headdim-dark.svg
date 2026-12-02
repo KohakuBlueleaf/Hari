@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="336" viewBox="0 0 920 336" role="img">
+<title>Hari Metal 4 FlashAttention throughput vs head dimension (FP16 &amp; BF16)</title>
+<defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#39c5cf"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a371f7"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4493f8"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#db61a2"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="920" height="336" rx="8" fill="#0d1117"/>
+<rect x="16.0" y="14.0" width="888.0" height="308.0" rx="6" fill="#161b22" stroke="#3d444d" stroke-width="1.1"/>
+<rect x="30.0" y="72.0" width="423.0" height="212.0" rx="5" fill="#0d1117" stroke="#3d444d" stroke-width="1.0"/>
+<line x1="72.0" y1="250.0" x2="437.0" y2="250.0" stroke="#6e7681" stroke-width="1.0"/>
+<line x1="72.0" y1="221.2" x2="437.0" y2="221.2" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="72.0" y1="192.4" x2="437.0" y2="192.4" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="72.0" y1="163.6" x2="437.0" y2="163.6" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="72.0" y1="134.8" x2="437.0" y2="134.8" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="72.0" y1="106.0" x2="437.0" y2="106.0" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="86.0" y1="106.0" x2="86.0" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="170.2" y1="106.0" x2="170.2" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="254.5" y1="106.0" x2="254.5" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="338.8" y1="106.0" x2="338.8" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="423.0" y1="106.0" x2="423.0" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<rect x="467.0" y="72.0" width="423.0" height="212.0" rx="5" fill="#0d1117" stroke="#3d444d" stroke-width="1.0"/>
+<line x1="509.0" y1="250.0" x2="874.0" y2="250.0" stroke="#6e7681" stroke-width="1.0"/>
+<line x1="509.0" y1="221.2" x2="874.0" y2="221.2" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="509.0" y1="192.4" x2="874.0" y2="192.4" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="509.0" y1="163.6" x2="874.0" y2="163.6" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="509.0" y1="134.8" x2="874.0" y2="134.8" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="509.0" y1="106.0" x2="874.0" y2="106.0" stroke="#3d444d" stroke-width="0.65" stroke-dasharray="2 3"/>
+<line x1="523.0" y1="106.0" x2="523.0" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="607.2" y1="106.0" x2="607.2" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="691.5" y1="106.0" x2="691.5" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="775.8" y1="106.0" x2="775.8" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<line x1="860.0" y1="106.0" x2="860.0" y2="250.0" stroke="#3d444d" stroke-width="0.5" stroke-dasharray="2 4"/>
+<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#a371f7" text-anchor="start" xml:space="preserve">FlashAttention Throughput vs Head Dimension D (B = 2, 16/16 heads, S = 2048)</text>
+<text x="890.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9198a1" text-anchor="end" xml:space="preserve">Apple M5 Max · includes asymmetric DeepSeek MLA 192/128</text>
+<rect x="30.0" y="48.0" width="12.0" height="12.0" rx="2" fill="#6b3a14" stroke="#f0883e" stroke-width="1"/>
+<text x="47.0" y="58.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">PyTorch 2.15 MPS (FP16)</text>
+<rect x="203.5" y="48.0" width="12.0" height="12.0" rx="2" fill="#14555a" stroke="#39c5cf" stroke-width="1"/>
+<text x="220.5" y="58.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari · Metal 4 (FP16)</text>
+<rect x="364.3" y="48.0" width="12.0" height="12.0" rx="2" fill="#4a2f85" stroke="#a371f7" stroke-width="1"/>
+<text x="381.3" y="58.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari · Metal 4 (BF16)</text>
+<text x="42.0" y="91.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Dense Attention (B=2, 16/16 heads, S=2048)</text>
+<text x="441.0" y="91.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">TFLOPS</text>
+<text x="65.0" y="253.5" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">0</text>
+<text x="65.0" y="224.7" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">10</text>
+<text x="65.0" y="195.9" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">20</text>
+<text x="65.0" y="167.1" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">30</text>
+<text x="65.0" y="138.3" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">40</text>
+<text x="65.0" y="109.5" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">50</text>
+<text x="86.0" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">64</text>
+<text x="170.2" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">96</text>
+<text x="254.5" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">128</text>
+<text x="338.8" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">192/128</text>
+<text x="423.0" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">256</text>
+<text x="254.5" y="276.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">head dimension D_K / D_V</text>
+<text x="479.0" y="91.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Causal Attention (B=2, 16/16 heads, S=2048)</text>
+<text x="878.0" y="91.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">TFLOPS</text>
+<text x="502.0" y="253.5" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">0</text>
+<text x="502.0" y="224.7" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">10</text>
+<text x="502.0" y="195.9" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">20</text>
+<text x="502.0" y="167.1" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">30</text>
+<text x="502.0" y="138.3" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">40</text>
+<text x="502.0" y="109.5" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="end" xml:space="preserve">50</text>
+<text x="523.0" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">64</text>
+<text x="607.2" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">96</text>
+<text x="691.5" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">128</text>
+<text x="775.8" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">192/128</text>
+<text x="860.0" y="263.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">256</text>
+<text x="691.5" y="276.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="middle" xml:space="preserve">head dimension D_K / D_V</text>
+<text x="30.0" y="314.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="start" xml:space="preserve">Engine A handles D=64, 96 (0 B SMEM); Engine B handles D=128, MLA 192/128 (up to 8.53× PT), and D=256 (up to 2.31× PT).</text>
+<path d="M86.0,144.9 L170.2,125.1 L254.5,129.8 L338.8,220.7 L423.0,206.6" fill="none" stroke="#f0883e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M86.0,140.5 L90.4,144.9 L86.0,149.3 L81.6,144.9 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M170.2,120.7 L174.7,125.1 L170.2,129.5 L165.8,125.1 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M254.5,125.4 L258.9,129.8 L254.5,134.2 L250.1,129.8 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M338.8,216.3 L343.1,220.7 L338.8,225.1 L334.4,220.7 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M423.0,202.2 L427.4,206.6 L423.0,211.0 L418.6,206.6 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M86.0,155.4 L170.2,134.3 L254.5,126.0 L338.8,126.0 L423.0,161.5" fill="none" stroke="#39c5cf" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="86.0" cy="155.4" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="170.2" cy="134.3" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="254.5" cy="126.0" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="338.8" cy="126.0" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="423.0" cy="161.5" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<path d="M86.0,152.4 L170.2,133.6 L254.5,125.1 L338.8,127.1 L423.0,160.5" fill="none" stroke="#a371f7" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="82.5" y="148.9" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="166.8" y="130.1" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="251.0" y="121.6" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="335.2" y="123.6" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="419.5" y="157.0" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M523.0,156.4 L607.2,156.0 L691.5,151.1 L775.8,238.0 L860.0,215.8" fill="none" stroke="#f0883e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M523.0,152.0 L527.4,156.4 L523.0,160.8 L518.6,156.4 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M607.2,151.6 L611.6,156.0 L607.2,160.4 L602.9,156.0 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M691.5,146.7 L695.9,151.1 L691.5,155.5 L687.1,151.1 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M775.8,233.6 L780.1,238.0 L775.8,242.4 L771.4,238.0 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M860.0,211.4 L864.4,215.8 L860.0,220.2 L855.6,215.8 Z" fill="#f0883e" stroke="#0d1117" stroke-width="1.2"/>
+<path d="M523.0,154.1 L607.2,154.4 L691.5,152.3 L775.8,149.1 L860.0,171.1" fill="none" stroke="#39c5cf" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="523.0" cy="154.1" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="607.2" cy="154.4" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="691.5" cy="152.3" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="775.8" cy="149.1" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<circle cx="860.0" cy="171.1" r="4.0" fill="#39c5cf" stroke="#0d1117" stroke-width="1.3"/>
+<path d="M523.0,153.3 L607.2,157.1 L691.5,154.2 L775.8,147.5 L860.0,172.3" fill="none" stroke="#a371f7" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="519.5" y="149.8" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="603.8" y="153.6" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="688.0" y="150.7" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="772.2" y="144.0" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+<rect x="856.5" y="168.8" width="7.0" height="7.0" rx="1.0" fill="#a371f7" stroke="#0d1117" stroke-width="1.2"/>
+</svg>

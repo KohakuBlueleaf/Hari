@@ -1,6 +1,6 @@
 # Metal 4 FlashAttention Architecture
 
-This document details the dual-engine design, on-chip memory hierarchy, 3-segment tile scheduling, numerical invariants, and step-by-step optimization trajectory of `src/hari/ops/attention/` on **Apple M5 Max** (`Mac17,7`, 40-core GPU with Metal 4 Neural Accelerators).
+This document details the dual-engine design, on-chip memory hierarchy, 3-segment tile scheduling, and numerical invariants of `src/hari/ops/attention/` on **Apple M5 Max** (`Mac17,7`, 40-core GPU with Metal 4 Neural Accelerators).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/architecture-dark.svg">
@@ -24,9 +24,10 @@ Apple M5 Max's Metal 4 Neural Accelerators (`<MetalPerformancePrimitives/MetalPe
      - **`Q @ K^T`:** 4 warps run independent `execution_simdgroup` `16 × 64` matmuls in parallel, keeping the FP32 score tile `cS` directly in cooperative tensor registers (**0 bytes `S_smem`**).
      - **Online Softmax:** Hardware-accelerated `mpp::tensor_ops::reduce_rows` computes exact FP32 per-row max and sum directly on `cS`, rescales `cO` in FP32, and writes only the `64 × 64` probabilities `P` (`8 KB` in FP16/BF16) to threadgroup memory `P_smem`.
      - **`P @ V`:** All 4 warps cooperatively execute `execution_simdgroups<4>` `P_smem @ V` directly into a distributed FP32 cooperative accumulator `cO`, eliminating cross-warp stalls and cutting register pressure by 4×.
-   - Engine B caches two shader variants per `(D_K, D_V, dtype)`:
-     - **`clean` shader:** Completely branch-free inner loop for Dense attention and 64-aligned Block-Causal (`block_causal_size % 64 == 0` with `Lk % 64 == 0`).
-     - **`masked` shader:** Handles arbitrary Causal (`bottom_right` & `top_left`), non-64-aligned Block-Causal, Sliding Window (`window_size`), Attention Sinks (`sink_tokens`), and Varlen Document Packing.
+   - Engine B caches three specialized shader tiers per `(D_K, D_V, dtype)`:
+     - **`clean` shader:** Completely branch-free inner loop for 64-aligned Dense and 64-aligned Block-Causal (`~53.6 TFLOPS`).
+     - **`causal` shader:** Low-register `row_max_k[64]` shader for Token-Causal (`bottom_right` & `top_left`), non-64-aligned Block-Causal, and tails (`~50 TFLOPS` on 8K Causal).
+     - **`swa_varlen` shader:** Unified 3-segment dead-gap-skipping shader for Sliding Window + Attention Sinks and Varlen Document Packing.
    - Peak measured throughput: **53.61 TFLOPS** (`1.07×` PyTorch) Dense `gqa-4k-d128`, **52.65 TFLOPS** (`2.63×`) Block-Causal-128, **50.24 TFLOPS** (`0.98×`) Causal 8K, **10.59×** SWA-512 8K, and **13.20×** SWA+Sink MLA `192/128`.
 
 ## Exact 3-Segment Online-Softmax Scheduling
@@ -57,21 +58,3 @@ All shape and masking parameters — `(B, H_q, H_kv, L_q, L_k, causal_mode, bloc
 - **34 benchmark runs** (Dense, Causal, Block-Causal across FP16 & BF16) compile only **14 unique Metal shaders** with **700 cache hits**.
 - **20 SWA+Sink & Varlen runs** compile only **6 unique Metal shaders** with **414 cache hits**.
 - In `flash_attention_varlen`, Q/K/V padding to a multiple of 64 is guarded so it only triggers if the **last non-empty document's** length is not 64-aligned, and `O` is never copied/padded — eliminating ~0.50 ms of redundant MPS copies.
-
-## Optimization Trajectory
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/evolution-dark.svg">
-  <img src="images/evolution-light.svg" width="880" alt="FlashAttention optimization trajectory on Apple M5 Max">
-</picture>
-
-| Stage | Key Architectural Change | `gqa-4k-d128` (FP16) | `mha-2k-d128` (FP16) | `sdxl-4k-d64` (FP16) | Speedup |
-|---|---|---:|---:|---:|---:|
-| **Stage 1** | Naive tiled scalar baseline in TileLang | 1.65 TF | 1.86 TF | 1.95 TF | 1.0× |
-| **Stage 2** | Cooperative tensor `Q @ K^T` MMA (Metal 4) | 3.80 TF | 4.50 TF | 5.03 TF | 2.3× |
-| **Stage 3** | Zero-SMEM / zero-barrier warp-independent layout | 8.01 TF | 7.65 TF | 7.37 TF | 4.9× |
-| **Stage 4** | Register-resident pre-scaled `Q` and `O` accumulators | 20.52 TF | 16.73 TF | 16.58 TF | 12.4× |
-| **Stage 5** | Hybrid MPP with 2-warp `Q @ K^T` + `P_smem` | 41.37 TF | 29.42 TF | 26.10 TF | 25.1× |
-| **Stage 6** | **4-warp MPP (`execution_simdgroups<4>`) + HW `reduce_rows` + Dual-Engine** | **53.61 TF** | **43.20 TF** | **43.70 TF** | **32.5×** |
-
-At **53.61 TFLOPS**, Hari's FlashAttention sustains **89.5% of M5 Max's measured MAMF GEMM peak (59.9 TF)** and **~79% of theoretical dense MMA peak (~66–70 TF)** while performing full FP32 online softmax and DRAM streaming.

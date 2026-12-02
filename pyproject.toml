@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hari-metal"
 version = "0.1.0"
-description = "Hari — High-performance Apple Silicon / Metal 4 operator library (FlashAttention, GEMM, RMSNorm, SwiGLU, Softmax)"
+description = "High-performance Metal 4 GPU operator library for Apple Silicon & PyTorch MPS"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"

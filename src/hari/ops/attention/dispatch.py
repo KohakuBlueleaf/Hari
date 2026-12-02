@@ -32,13 +32,14 @@ def compile_dense_attention_kernel(
     *,
     dtype: str = "float16",
     metal4: bool | None = True,
-    has_tail: bool = False,
+    has_tail: int | bool = False,
 ) -> tuple[MetalDynamicKernel, int]:
     """Compile (and cache) a dynamic-shape Metal 4 FlashAttention kernel.
 
-    - ``has_tail=False``: branch-free clean shader (64-aligned Dense and 64-aligned Block-Causal).
-    - ``has_tail=True``: unified dynamic shader (Causal, arbitrary Block-Causal, SWA+Sink,
-      non-64 tails, AND Varlen / Document Packing). Engine A folds both into a single shader.
+    - ``has_tail=0`` / ``False``: branch-free clean shader (64-aligned Dense & Block-Causal).
+    - ``has_tail=1`` / ``True``: fast low-register Causal / arbitrary Block-Causal / tail shader.
+    - ``has_tail=2``: unified SWA+Sink & Varlen shader (3-segment dead-gap skipping).
+      Engine A folds all tiers into a single unified shader.
 
     Returns ``(runner, dv_chunk)``.
     """
@@ -51,7 +52,7 @@ def compile_dense_attention_kernel(
 
     use_m4 = True if metal4 is None else bool(metal4)
     if _use_mpp_hybrid(head_dim_k, head_dim_v):
-        return _build_mpp_hybrid(head_dim_k, head_dim_v, dtype=dtype, masked=has_tail)
+        return _build_mpp_hybrid(head_dim_k, head_dim_v, dtype=dtype, masked=int(has_tail))
     return _build_tilelang_zero_smem(head_dim_k, head_dim_v, dtype=dtype, metal4=use_m4)
 
 
@@ -239,12 +240,17 @@ def flash_attention(
             and causal_offset % _BN == 0
             and lk % _BN == 0
         )
-        need_masked_shader = not (is_clean_dense or is_clean_block_causal)
+        if has_window:
+            mask_tier = 2
+        elif is_clean_dense or is_clean_block_causal:
+            mask_tier = 0
+        else:
+            mask_tier = 1
     else:
-        need_masked_shader = False
+        mask_tier = 0
 
     runner, dv_chunk = compile_dense_attention_kernel(
-        dk, dv, dtype=dtype_name, metal4=metal4, has_tail=need_masked_shader
+        dk, dv, dtype=dtype_name, metal4=metal4, has_tail=mask_tier
     )
 
     num_q_blocks = lq_pad // _BM
@@ -462,9 +468,9 @@ def flash_attention_varlen(
         scale = 1.0 / math.sqrt(dk)
 
     dtype_name = _DTYPE_MAP[q.dtype]
-    need_masked_shader = _use_mpp_hybrid(dk, dv)
+    mask_tier = 2 if _use_mpp_hybrid(dk, dv) else 0
     runner, dv_chunk = compile_dense_attention_kernel(
-        dk, dv, dtype=dtype_name, metal4=metal4, has_tail=need_masked_shader
+        dk, dv, dtype=dtype_name, metal4=metal4, has_tail=mask_tier
     )
 
     meta, scale_buf = _cached_meta_and_scale(

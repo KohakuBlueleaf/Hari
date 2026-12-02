@@ -11,15 +11,18 @@ def _build_mpp_hybrid(
     head_dim_v: int,
     *,
     dtype: str,
-    masked: bool,
+    masked: int | bool,
 ) -> tuple[MetalDynamicKernel, int]:
     """Engine B: Metal 4 Hybrid MPP FlashAttention (BM=64, BN=64, W=4, 0 S_smem, 8 KB P_smem).
 
-    - ``masked=False`` ("clean"): branch-free main loop used by 64-aligned Dense AND
+    - ``masked=0`` ("clean"): branch-free main loop used by 64-aligned Dense AND
       64-aligned Block-Causal (with tile-level early skip & reverse scheduling).
-    - ``masked=True`` ("masked"): unified dynamic shader handling Causal, arbitrary
-      Block-Causal, Sliding Window + Sink Tokens, non-64 tails, AND Varlen / Document Packing.
+    - ``masked=1`` ("causal"): ultra-low-register Causal / non-64-aligned Block-Causal / tail
+      shader (~50 TF on 8K Causal).
+    - ``masked=2`` ("swa_varlen"): unified dynamic shader handling Sliding Window + Sink Tokens
+      and Varlen / Document Packing with exact 3-segment dead-gap skipping.
     """
+    mask_tier = int(masked)
     mtype = "half" if dtype == "float16" else "bfloat"
     DK = head_dim_k
     DV = head_dim_v
@@ -81,7 +84,7 @@ def _build_mpp_hybrid(
         v_make = f"auto tV = tensor<device {mtype}, extents<int, DV, BN>, tensor_inline>(v_ptr, extents<int, DV, BN>()).slice(dv_base, 0);"
         o_store_offset = "idx[1] * DV + dv_base + idx[0]"
 
-    if not masked:
+    if mask_tier == 0:
         # Clean fast path: handles 64-aligned Dense AND 64-aligned Block-Causal (batched only)
         addr_code = """
     const int bx_eff = (mask_mode != 0) ? (num_q_blocks - 1 - (int)blockIdx.x) : (int)blockIdx.x;
@@ -104,6 +107,155 @@ def _build_mpp_hybrid(
         #pragma clang loop unroll(full)
         for (uint16_t i = 0; i < cS.get_capacity(); ++i) {{
             cS[i] *= scale_log2e;
+        }}
+
+        reduce_rows(cS, cRowMax, reduction_operation::max, {_MASK_VAL}f);
+
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cM.get_capacity(); ++i) {{
+            float m_old = cM[i];
+            float m_new = max(m_old, cRowMax[i]);
+            float a = exp2(m_old - m_new);
+            cAlpha[i] = a;
+            cM[i] = m_new;
+            if (cM.is_valid_element(i)) {{
+                auto idx = cM.get_multidimensional_index(i);
+                row_alpha[(int)simd_id * BM_W + idx[0]] = a;
+            }}
+        }}
+
+        #pragma clang loop unroll(full)
+        for (auto it = cS.begin(); it != cS.end(); ++it) {{
+            auto m_it = cM.map_iterator(it);
+            float p = exp2(*it - *m_it);
+            *it = p;
+            if (it.is_valid_element()) {{
+                auto idx = it.get_multidimensional_index();
+                P_smem[((int)simd_id * BM_W + idx[1]) * BN + idx[0]] = ({mtype})p;
+            }}
+        }}
+
+        reduce_rows(cS, cRowSum, reduction_operation::sum, 0.0f);
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cL.get_capacity(); ++i) {{
+            cL[i] = cL[i] * cAlpha[i] + cRowSum[i];
+        }}
+
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cO.get_capacity(); ++i) {{
+            if (cO.is_valid_element(i)) {{
+                auto idx = cO.get_multidimensional_index(i);
+                cO[i] *= row_alpha[idx[1]];
+            }}
+        }}
+
+        opPV.run(tP, tV, cO);
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }}
+"""
+        store_guard = ""
+    elif mask_tier == 1:
+        # Fast Causal / arbitrary Block-Causal / tail shader (no SWA or Varlen register overhead):
+        # Precomputes row_max_k[BM] once (0 divisions in loops), runs branch-free [0, kv_full_end)
+        # followed by compact masked tail [kv_full_end, kv_end).
+        addr_code = """
+    const int bx_eff = (mask_mode != 0) ? (num_q_blocks - 1 - (int)blockIdx.x) : (int)blockIdx.x;
+    const int by = (int)blockIdx.y;
+    const int qb = by * stride_q;
+    const int kb = ((by / hq) * hkv + (by % hq) / group_size) * stride_k;
+    const int q_row = bx_eff * BM;
+
+    threadgroup int row_max_k[BM];
+    if ((int)threadIdx.x < BM) {
+        int r_abs = q_row + (int)threadIdx.x;
+        row_max_k[threadIdx.x] = __tl_max_k(r_abs, mask_mode, blk_size, causal_off_meta, lk_true_meta, -1);
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+
+    const int max_k_lo = row_max_k[0];
+    const int max_k_hi = row_max_k[BM - 1];
+    const int kv_end = (max_k_hi < 0) ? 0 : min(num_kv_meta, (max_k_hi / BN) + 1);
+    const int kv_full_end = (max_k_lo < 0) ? 0 : min(kv_end, (max_k_lo + 1) / BN);
+    const int w_row_base = (int)simd_id * BM_W;
+"""
+        loop_code = f"""
+    // 1. Branch-free full-speed loop over [0, kv_full_end)
+    for (int kv = 0; kv < kv_full_end; ++kv) {{
+        const int kr = kv * BN;
+        device {mtype}* k_ptr = K + (size_t)(kb + kr) * DK;
+        device {mtype}* v_ptr = V + (size_t)(kb + kr) * DV;
+        {v_make}
+        {qk_body}
+
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cS.get_capacity(); ++i) {{
+            cS[i] *= scale_log2e;
+        }}
+
+        reduce_rows(cS, cRowMax, reduction_operation::max, {_MASK_VAL}f);
+
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cM.get_capacity(); ++i) {{
+            float m_old = cM[i];
+            float m_new = max(m_old, cRowMax[i]);
+            float a = exp2(m_old - m_new);
+            cAlpha[i] = a;
+            cM[i] = m_new;
+            if (cM.is_valid_element(i)) {{
+                auto idx = cM.get_multidimensional_index(i);
+                row_alpha[(int)simd_id * BM_W + idx[0]] = a;
+            }}
+        }}
+
+        #pragma clang loop unroll(full)
+        for (auto it = cS.begin(); it != cS.end(); ++it) {{
+            auto m_it = cM.map_iterator(it);
+            float p = exp2(*it - *m_it);
+            *it = p;
+            if (it.is_valid_element()) {{
+                auto idx = it.get_multidimensional_index();
+                P_smem[((int)simd_id * BM_W + idx[1]) * BN + idx[0]] = ({mtype})p;
+            }}
+        }}
+
+        reduce_rows(cS, cRowSum, reduction_operation::sum, 0.0f);
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cL.get_capacity(); ++i) {{
+            cL[i] = cL[i] * cAlpha[i] + cRowSum[i];
+        }}
+
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        #pragma clang loop unroll(full)
+        for (uint16_t i = 0; i < cO.get_capacity(); ++i) {{
+            if (cO.is_valid_element(i)) {{
+                auto idx = cO.get_multidimensional_index(i);
+                cO[i] *= row_alpha[idx[1]];
+            }}
+        }}
+
+        opPV.run(tP, tV, cO);
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }}
+
+    // 2. Masked diagonal / tail loop over [kv_full_end, kv_end)
+    for (int kv = kv_full_end; kv < kv_end; ++kv) {{
+        const int kr = kv * BN;
+        device {mtype}* k_ptr = K + (size_t)(kb + kr) * DK;
+        device {mtype}* v_ptr = V + (size_t)(kb + kr) * DV;
+        {v_make}
+        {qk_body}
+
+        #pragma clang loop unroll(full)
+        for (auto it = cS.begin(); it != cS.end(); ++it) {{
+            if (it.is_valid_element()) {{
+                auto idx = it.get_multidimensional_index();
+                int c_abs = kr + idx[0];
+                int lim = row_max_k[w_row_base + idx[1]];
+                *it = (c_abs <= lim) ? ((*it) * scale_log2e) : {_MASK_VAL}f;
+            }}
         }}
 
         reduce_rows(cS, cRowMax, reduction_operation::max, {_MASK_VAL}f);
@@ -186,6 +338,7 @@ def _build_mpp_hybrid(
 
     threadgroup int row_min_k[BM];
     threadgroup int row_max_k[BM];
+    threadgroup int tg_plan[8];
     if ((int)threadIdx.x < BM) {
         int r_abs = q_row + (int)threadIdx.x;
         row_min_k[threadIdx.x] = __tl_min_k(r_abs, causal_off, win_left);
@@ -193,32 +346,39 @@ def _build_mpp_hybrid(
     }
     threadgroup_barrier(mem_flags::mem_threadgroup);
 
-    const int r_hi_local = min(BM - 1, max(0, lq_doc - 1 - q_row));
-    const int max_k_lo = row_max_k[0];
-    const int max_k_hi = row_max_k[r_hi_local];
-    const int min_k_lo = row_min_k[0];
-    const int min_k_hi = row_min_k[r_hi_local];
+    if ((int)threadIdx.x == 0) {
+        int r_hi_local = min(BM - 1, max(0, lq_doc - 1 - q_row));
+        int max_k_lo = row_max_k[0];
+        int max_k_hi = row_max_k[r_hi_local];
+        int min_k_lo = row_min_k[0];
+        int min_k_hi = row_min_k[r_hi_local];
 
-    const int kv_end = (max_k_hi < 0) ? 0 : min(num_kv, (max_k_hi / BN) + 1);
-    const int kv_win_start = min(kv_end, min_k_lo / BN);
-    const int kv_sink_blocks = (sink_n > 0) ? ((sink_n + BN - 1) / BN) : 0;
-    const int kv_sink_hi = min(kv_win_start, kv_sink_blocks);
+        int kv_end = (max_k_hi < 0) ? 0 : min(num_kv, (max_k_hi / BN) + 1);
+        int kv_win_start = min(kv_end, min_k_lo / BN);
+        int kv_sink_blocks = (sink_n > 0) ? ((sink_n + BN - 1) / BN) : 0;
+        int kv_sink_hi = min(kv_win_start, kv_sink_blocks);
 
-    // Interior 100%-visible blocks (branch-free main loop!)
-    const int kv_full_s_raw = max(kv_win_start, (min_k_hi + BN - 1) / BN);
-    const int kv_full_e_raw = (max_k_lo < 0) ? 0 : min(kv_end, (max_k_lo + 1) / BN);
-    const bool has_full = (kv_full_s_raw < kv_full_e_raw);
-    const int kv_full_start = has_full ? kv_full_s_raw : kv_win_start;
-    const int kv_full_end = has_full ? kv_full_e_raw : kv_win_start;
+        int kv_full_s_raw = max(kv_win_start, (min_k_hi + BN - 1) / BN);
+        int kv_full_e_raw = (max_k_lo < 0) ? 0 : min(kv_end, (max_k_lo + 1) / BN);
+        bool has_full = (kv_full_s_raw < kv_full_e_raw);
+        int kv_full_start = has_full ? kv_full_s_raw : kv_win_start;
+        int kv_full_end = has_full ? kv_full_e_raw : kv_win_start;
 
-    // 3 boundary/sink segments (strictly disjoint from [kv_full_start, kv_full_end) and from each other)
-    const int seg_s[3] = { 0,          kv_win_start,  kv_full_end };
-    const int seg_e[3] = { kv_sink_hi, kv_full_start, kv_end      };
+        tg_plan[0] = kv_full_start;
+        tg_plan[1] = kv_full_end;
+        tg_plan[2] = 0;
+        tg_plan[3] = kv_sink_hi;
+        tg_plan[4] = kv_win_start;
+        tg_plan[5] = kv_full_start;
+        tg_plan[6] = kv_full_end;
+        tg_plan[7] = kv_end;
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
     const int w_row_base = (int)simd_id * BM_W;
 """
         loop_code = f"""
     // 1. Fast branch-free main loop over all 100%-unmasked interior KV blocks
-    for (int kv = kv_full_start; kv < kv_full_end; ++kv) {{
+    for (int kv = tg_plan[0]; kv < tg_plan[1]; ++kv) {{
         const int kr = kv * BN;
         device {mtype}* k_ptr = K + (size_t)(kb + kr) * DK;
         device {mtype}* v_ptr = V + (size_t)(kb + kr) * DV;
@@ -278,7 +438,7 @@ def _build_mpp_hybrid(
 
     // 2. Compact masked loop for sink + left/right boundary blocks (skips dead gaps completely!)
     for (int seg = 0; seg < 3; ++seg) {{
-        for (int kv = seg_s[seg]; kv < seg_e[seg]; ++kv) {{
+        for (int kv = tg_plan[2 + seg * 2]; kv < tg_plan[3 + seg * 2]; ++kv) {{
             const int kr = kv * BN;
             device {mtype}* k_ptr = K + (size_t)(kb + kr) * DK;
             device {mtype}* v_ptr = V + (size_t)(kb + kr) * DV;

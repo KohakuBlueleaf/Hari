@@ -116,24 +116,26 @@ Hari cleanly separates shared Metal 4 runtime infrastructure (`hari.runtime`) fr
 
 Full design details are in [docs/architecture.md](docs/architecture.md). To add a new operator family to `hari.ops`, see [docs/adding-an-op.md](docs/adding-an-op.md).
 
-### Optimization Trajectory
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/evolution-dark.svg">
-  <img src="docs/images/evolution-light.svg" width="880" alt="FlashAttention Optimization Trajectory on Apple M5 Max">
-</picture>
-
 ## Benchmarks
 
-### 1. Dense, Causal & Block-Causal Attention (FP16 & BF16)
+### 1. FlashAttention Scaling vs Sequence Length (FP16 & BF16)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/attention-dark.svg">
-  <img src="docs/images/attention-light.svg" width="880" alt="Dense, Causal and Block-Causal TFLOPS vs PyTorch 2.15 MPS">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/seqlen-dark.svg">
+  <img src="docs/images/seqlen-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Sequence Length (Dense, Causal, Block-Causal, SWA+Sink)">
+</picture>
+
+### 2. FlashAttention Scaling vs Head Dimension (Including DeepSeek MLA 192/128)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/headdim-dark.svg">
+  <img src="docs/images/headdim-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Head Dimension (64, 96, 128, 192/128 MLA, 256)">
 </picture>
 
 <details>
-<summary>Full verified Dense, Causal & Block-Causal table (FP16 & BF16, 34 runs, 14 unique cached shaders, 700 cache hits)</summary>
+<summary>Full verified Attention tables (Dense, Causal, Block-Causal, SWA+Sink & Varlen; FP16 & BF16)</summary>
+
+#### Dense, Causal & Block-Causal
 
 | Case | Shape `(B×Hq/Hkv×Lq×Lk (Dk/Dv))` | FP16 PT | **FP16 Hari** | FP16 × | BF16 PT | **BF16 Hari** | BF16 × | Max Err (FP16 / BF16) |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -144,7 +146,7 @@ Full design details are in [docs/architecture.md](docs/architecture.md). To add 
 | `dense:mla-2k-192x128` | `2×16/16×2048×2048 (192/128)` | 8.29 TF | **42.19 TF** | **5.09×** | 8.32 TF | **42.50 TF** | **5.11×** | `3.1e-5` / `2.4e-4` |
 | `causal:mha-4k-d64` | `1×16/16×4096×4096 (64/64)` | 38.31 TF | **43.49 TF** | **1.14×** | 37.90 TF | **41.72 TF** | **1.10×** | `9.8e-4` / `3.9e-3` |
 | `causal:mha-2k-d128` | `2×16/16×2048×2048 (128/128)` | 34.49 TF | **33.51 TF** | 0.97× | 31.35 TF | **33.58 TF** | **1.07×** | `4.9e-4` / `7.8e-3` |
-| `causal:gqa-4k-d128` | `2×32/8×4096×4096 (128/128)` | 49.50 TF | **47.62 TF** | 0.96× | 49.28 TF | **47.69 TF** | 0.97× | `9.8e-4` / `7.8e-3` |
+| `causal:gqa-4k-d128` | `2×32/8×4096×4096 (128/128)` | 49.50 TF | **47.87 TF** | 0.97× | 49.28 TF | **47.69 TF** | 0.97× | `9.8e-4` / `7.8e-3` |
 | `causal:gqa-8k-d128` | `1×32/8×8192×8192 (128/128)` | 51.24 TF | **50.24 TF** | 0.98× | 51.06 TF | **49.71 TF** | 0.97× | `4.9e-4` / `7.8e-3` |
 | `causal:chunk-512x4k` | `2×32/8×512×4096 (128/128)` | 28.25 TF | **36.41 TF** | **1.29×** | 29.39 TF | **36.21 TF** | **1.23×** | `3.1e-5` / `2.4e-4` |
 | `causal:mha-4k-d256` | `1×16/16×4096×4096 (256/256)` | 12.33 TF | **31.74 TF** | **2.57×** | 12.37 TF | **31.92 TF** | **2.58×** | `9.8e-4` / `7.8e-3` |
@@ -155,17 +157,7 @@ Full design details are in [docs/architecture.md](docs/architecture.md). To add 
 | `blk64:mha-4k-d64` | `1×16/16×4096×4096 (64/64)` | 16.98 TF | **41.15 TF** | **2.42×** | 17.97 TF | **45.16 TF** | **2.51×** | `1.2e-4` / `9.8e-4` |
 | `blk64:mla-2k-192x128` | `2×16/16×2048×2048 (192/128)` | 3.67 TF | **38.60 TF** | **10.53×** | 3.67 TF | **39.84 TF** | **10.85×** | `2.4e-4` / `2.0e-3` |
 
-</details>
-
-### 2. Sliding Window + Attention Sinks & Varlen Document Packing
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/swa_varlen-dark.svg">
-  <img src="docs/images/swa_varlen-light.svg" width="880" alt="Sliding Window + Attention Sinks and Varlen Document Packing Latency vs PyTorch">
-</picture>
-
-<details>
-<summary>Full verified SWA+Sink & Varlen table (FP16 & BF16, 20 runs, 6 unique cached shaders, 414 cache hits)</summary>
+#### Sliding Window + Attention Sinks & Varlen Document Packing
 
 | Case | Shape | FP16 PT | **FP16 Hari** | FP16 × | BF16 PT | **BF16 Hari** | BF16 × |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -182,11 +174,11 @@ Full design details are in [docs/architecture.md](docs/architecture.md). To add 
 
 </details>
 
-### 3. Primitives: Elementwise, Norm, Reduction & GEMM (Metal 3 vs Metal 4)
+### 3. Primitives Scaling: GEMM (vs N) & RMSNorm / Softmax (vs Hidden Dim D)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/primitives-dark.svg">
-  <img src="docs/images/primitives-light.svg" width="880" alt="Hari Primitives Bandwidth and FP16 GEMM Metal 3 vs Metal 4 vs PyTorch">
+  <img src="docs/images/primitives-light.svg" width="920" alt="Hari GEMM, RMSNorm and Softmax Scaling Line Plots on Apple M5 Max">
 </picture>
 
 ## Key TileLang `0.1.16` + Metal 4 Findings
@@ -224,13 +216,14 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 │       └── harness.py               # Verification, MPS timing, Rich table & JSON export
 ├── benchmarks/
 │   ├── attention.py                 # FlashAttention benchmark suite (--mode, --dtype, --json)
+│   ├── sweep.py                     # Sequence-length & head-dimension scaling sweeps
 │   ├── primitives.py                # Elementwise, Norm, Reduction & GEMM benchmarks
 │   └── inspect_msl.py               # Dump generated MSL for primitives & Engine A / B
 ├── docs/
-│   ├── architecture.md              # Dual-Engine architecture, 3-segment scheduling, optimization stages
+│   ├── architecture.md              # Dual-Engine architecture & 3-segment scheduling
 │   ├── adding-an-op.md              # Contributor guide: adding a new operator to hari.ops
 │   ├── tilelang-metal4-notes.md     # M5 Max MAMF ceiling & TileLang 0.1.16 Metal 4 notes
-│   └── images/                      # Stdlib-only dual-theme SVG generators + 12 SVGs
+│   └── images/                      # Stdlib-only dual-theme SVG generators + 10 SVGs
 └── tests/
     ├── test_env.py                  # Metal 4 / MPS / TileLang environment checks
     ├── test_functional_api.py       # High-level hari.* functional API tests
@@ -245,6 +238,9 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 ```bash
 # Run the full 165-test FP16 & BF16 verification suite on MPS
 .venv/bin/python -m pytest
+
+# Run sequence-length and head-dimension scaling sweeps
+.venv/bin/python benchmarks/sweep.py --json results/sweep.json
 
 # Benchmark FlashAttention (modes: dense, causal, block-causal, swa, varlen, swa-varlen, all)
 .venv/bin/python benchmarks/attention.py --mode all --dtype both --json results/attention.json

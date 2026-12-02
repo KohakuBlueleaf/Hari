@@ -339,3 +339,86 @@ def write_figures(figures: dict, out: Path | None = None) -> list[Path]:
             path.write_text(draw_fn(theme) + "\n", encoding="utf-8")
             written.append(path)
     return written
+
+
+def line_subplot(
+    s: Svg,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    title: str,
+    x_labels: list[str],
+    series: list[tuple[str, str, list[float], str]],  # (name, colour, ys, marker: circle|square|diamond)
+    y_max: float,
+    y_step: float,
+    y_unit: str,
+    x_title: str = "",
+    ref_line: tuple[float, str, str] | None = None,
+    annotate_last: bool = False,
+) -> None:
+    """Draw a crisp Komorebi-Prism styled line subplot inside (x, y, w, h)."""
+    c = s.c
+    s.rect(x, y, w, h, c["bg"], c["line"], rx=5, sw=1.0, layer=0)
+    s.text(x + 12, y + 19, title, 12.0, c["fg"], bold=True)
+    s.text(x + w - 12, y + 19, y_unit, 10.0, c["mute"], anchor="end")
+
+    px0 = x + 42
+    px1 = x + w - 16
+    py0 = y + 34
+    py1 = y + h - (34 if x_title else 22)
+
+    # Horizontal gridlines & Y ticks
+    v = 0.0
+    while v <= y_max + 1e-9:
+        yy = py1 - (v / y_max) * (py1 - py0)
+        s.rule(
+            px0,
+            yy,
+            px1,
+            yy,
+            sw=1.0 if v == 0 else 0.65,
+            dash=None if v == 0 else "2 3",
+            colour=c["rule"] if v == 0 else c["line"],
+        )
+        s.text(px0 - 7, yy + 3.5, f"{v:g}", 9.8, c["mute"], anchor="end")
+        v += y_step
+
+    # Optional horizontal reference line (e.g. MAMF 59.9 TF or 614 GB/s)
+    if ref_line is not None:
+        rval, rlbl, rclr = ref_line
+        if rval <= y_max:
+            ry = py1 - (rval / y_max) * (py1 - py0)
+            s.rule(px0, ry, px1, ry, sw=1.1, dash="4 3", colour=c[rclr][0], layer=1)
+            s.text(px1 - 2, ry - 4, rlbl, 9.2, c[rclr][0], bold=True, anchor="end")
+
+    # X positions (evenly spaced for log2 / categorical axis)
+    n = len(x_labels)
+    x_pad = 14
+    xs = [px0 + x_pad + i * ((px1 - px0 - 2 * x_pad) / max(n - 1, 1)) for i in range(n)]
+    for cx, xl in zip(xs, x_labels):
+        s.rule(cx, py0, cx, py1, sw=0.5, dash="2 4", colour=c["line"])
+        s.text(cx, py1 + 13, xl, 9.8, c["mute"], mono=True, anchor="middle")
+    if x_title:
+        s.text((px0 + px1) / 2, py1 + 26, x_title, 9.8, c["mute"], anchor="middle")
+
+    # Draw series polylines + markers
+    for s_idx, (sname, clr, ys, marker) in enumerate(series):
+        pts = [(xs[i], py1 - (min(ys[i], y_max) / y_max) * (py1 - py0)) for i in range(len(ys))]
+        is_dashed = (clr == "a" and marker == "diamond")
+        sw = 2.3 if s_idx >= len(series) - 2 else 1.8
+        s.poly(pts, clr, sw=sw, dash="4 3" if is_dashed else None, head=False)
+        edge = c[clr][0]
+        for cx, cy in pts:
+            if marker == "circle":
+                s.circle(cx, cy, 4.0, edge, c["bg"], sw=1.3)
+            elif marker == "square":
+                s.rect(cx - 3.5, cy - 3.5, 7.0, 7.0, edge, c["bg"], rx=1.0, sw=1.2, layer=2)
+            else:  # diamond
+                d = f"M{cx:.1f},{cy - 4.4:.1f} L{cx + 4.4:.1f},{cy:.1f} L{cx:.1f},{cy + 4.4:.1f} L{cx - 4.4:.1f},{cy:.1f} Z"
+                s.add(f'<path d="{d}" fill="{edge}" stroke="{c["bg"]}" stroke-width="1.2"/>', 2)
+        if annotate_last and pts:
+            lx, ly = pts[-1]
+            s.text(lx - 4, ly - 7, f"{ys[-1]:.1f}", 9.2, edge, bold=True, anchor="end", layer=2)
+

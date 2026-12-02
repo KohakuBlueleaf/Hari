@@ -488,8 +488,10 @@ def test_dense_flash_attention_zero_recompile_across_shapes(mps_device, dtype: t
     assert verify_close(ov128, _ref_varlen_attention(qv128, kv128, vv128, [0, 100, 300], [0, 100, 300], is_causal=True, window_size=96, sink_tokens=4), rtol=tol, atol=tol).passed
 
     info128 = compile_dense_attention_kernel.cache_info()
-    assert info128.misses == 2, f"Expected exactly 2 shaders (clean + masked) for D=128 + Varlen, got {info128}"
-    assert info128.hits == len(runs_d128) - 1
+    # Engine B compiles at most 3 shaders across Dense, Causal, Block-Causal, SWA+Sink, and Varlen
+    # (clean + fast causal + swa/varlen), with zero recompiles across changing shapes.
+    assert info128.misses == 3, f"Expected 3 shaders (clean + causal + swa/varlen) for D=128 + Varlen, got {info128}"
+    assert info128.hits == len(runs_d128) - 2
 
     runner128, _ = compile_attention_kernel(128, 128, dtype=dtype_name, metal4=True, has_tail=False)
     msl128 = runner128.get_kernel_source()
