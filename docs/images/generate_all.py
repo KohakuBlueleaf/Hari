@@ -9,7 +9,7 @@ macOS 26.7.1, TileLang 0.1.16, PyTorch 2.15.0) sweeps (`benchmarks/sweep.py`).
 import sys
 from pathlib import Path
 
-from draw import Svg, chip, legend, line_subplot, panel, width, write_figures
+from draw import Svg, axis_x, chip, legend, line_subplot, panel, width, write_figures
 
 # ---------------------------------------------------------------------------
 # Verified Apple M5 Max scaling sweep data (benchmarks/sweep.py)
@@ -680,6 +680,103 @@ def draw_primitives(theme: str) -> str:
     return s.finish(H)
 
 
+# ---------------------------------------------------------------------------
+# Figure 6: P1 Metal 3 DiT & Video-VAE Ops (Bandwidth & Speedup, BF16)
+# ---------------------------------------------------------------------------
+
+# Verified Apple M5 Max BF16 results (benchmarks/p1_ops.py --repeats 10)
+# (label, ref_gbps, hari_gbps, speedup, hari_ms)
+P1_OPS_BF16 = [
+    ("rms_adaln (3072)", 27.8, 512.5, 18.43, 0.098),
+    ("gn_stats3d (256c)", 36.7, 362.0, 9.87, 0.052),
+    ("rms_rope_ (QKV)", 34.7, 336.2, 9.69, 0.312),
+    ("apply_rope (24h)", 48.1, 463.7, 9.63, 0.226),
+    ("adaln (3072)", 51.5, 487.7, 9.47, 0.103),
+    ("rms_rope_sh (24h)", 41.5, 329.6, 7.94, 0.318),
+    ("rms_rope (24h)", 44.4, 322.9, 7.28, 0.325),
+    ("gn_silu_pad3d", 78.8, 360.9, 4.58, 0.158),
+    ("rms_gated_res", 110.6, 452.5, 4.09, 0.167),
+    ("layernorm (3072)", 410.2, 503.6, 1.23, 0.100),
+]
+
+
+def draw_p1_ops(theme: str) -> str:
+    W = 920
+    H = 468
+    s = Svg(theme, "Hari P1 Metal 3 DiT & Video-VAE Bandwidth and Speedup on Apple M5 Max (BF16)", W)
+    c = s.c
+
+    panel(
+        s,
+        16,
+        14,
+        W - 32,
+        H - 28,
+        "P1 Metal 3 Memory-Bound DiT & Video-VAE Kernels (BF16 · M1–M5 Portable)",
+        "b",
+        "Apple M5 Max · zero-recompile · repeats=10",
+    )
+    legend(
+        s,
+        30,
+        56,
+        [
+            ("Hari Metal 3 (BF16)", "b"),
+            ("PyTorch MPS / ck-eager", "a"),
+            ("Speedup vs Baseline", "r"),
+            ("M5 Max Peak 614 GB/s", "y"),
+        ],
+    )
+
+    y_top = 86
+    dy = 31
+    y_bot = y_top + len(P1_OPS_BF16) * dy
+
+    # Left axis: Effective DRAM Bandwidth (GB/s)
+    bx0, bx1 = 192.0, 558.0
+    bw_max = 650.0
+    s.text(bx0, y_top - 6, "Effective Memory Bandwidth", 11.0, c["fg"], bold=True)
+    kb = axis_x(s, bx0, bx1, y_bot, y_top + 2, bw_max, 150.0, "GB/s")
+    peak_x = bx0 + 614.0 * kb
+    s.rule(peak_x, y_top + 2, peak_x, y_bot, sw=1.2, dash="4 3", colour=c["y"][0], layer=1)
+    s.text(peak_x - 3, y_top + 13, "614", 9.0, c["y"][0], bold=True, anchor="end", layer=2)
+
+    # Right axis: Speedup (x)
+    sx0, sx1 = 594.0, 774.0
+    sp_max = 20.0
+    s.text(sx0, y_top - 6, "Speedup vs Baseline", 11.0, c["fg"], bold=True)
+    s.text(838, y_top - 6, "Ratio", 10.5, c["mute"], anchor="end")
+    s.text(892, y_top - 6, "Median", 10.5, c["mute"], anchor="end")
+    ks = axis_x(s, sx0, sx1, y_bot, y_top + 2, sp_max, 5.0, "× speedup")
+
+    for idx, (label, ref_bw, hari_bw, spd, ms) in enumerate(P1_OPS_BF16):
+        cy = y_top + 16 + idx * dy
+        if idx % 2 == 1:
+            s.rect(28, cy - 15, W - 56, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+
+        s.text(bx0 - 10, cy + 3, label, 10.8, c["fg"], bold=True, mono=True, anchor="end")
+
+        # Bandwidth bars (Hari top, Baseline bottom)
+        s.rect(bx0, cy - 11, hari_bw * kb, 11, c["b"][1], c["b"][0], rx=2, sw=1.0)
+        s.rect(bx0, cy + 2, ref_bw * kb, 8, c["a"][1], c["a"][0], rx=2, sw=0.9)
+        s.text(bx0 + hari_bw * kb + 5, cy - 2, f"{hari_bw:.0f}", 9.5, c["b"][0], bold=True, mono=True)
+
+        # Speedup bar + ratio + latency
+        clr = "r" if spd >= 1.5 else "w"
+        s.rect(sx0, cy - 7, min(spd, sp_max) * ks, 14, c[clr][1], c[clr][0], rx=2.5, sw=1.0)
+        s.text(838, cy + 3.5, f"{spd:.2f}×", 10.5, c[clr][0], bold=True, mono=True, anchor="end")
+        s.text(892, cy + 3.5, f"{ms:.2f} ms", 9.8, c["mute"], mono=True, anchor="end")
+
+    s.text(
+        30,
+        H - 22,
+        "Fused AdaLN / RMS-AdaLN sustain 488–513 GB/s (80–84% of 614 GB/s DRAM peak). Standalone rmsnorm hits 514–533 GB/s (0.92–0.99× native F.rms_norm).",
+        10.2,
+        c["mute"],
+    )
+    return s.finish(H)
+
+
 def main() -> None:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     figures = {
@@ -688,6 +785,7 @@ def main() -> None:
         "seqlen": draw_seqlen,
         "headdim": draw_headdim,
         "primitives": draw_primitives,
+        "p1-ops": draw_p1_ops,
     }
     paths = write_figures(figures, out)
     print(f"Generated {len(paths)} SVGs in {paths[0].parent}")
