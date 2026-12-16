@@ -10,9 +10,19 @@ from hari.ops import (
     build_vector_add_kernel,
     compile_adaln_kernel,
     compile_attention_kernel,
+    compile_dequantize_fp8_kernel,
+    compile_dequantize_mxfp8_kernel,
+    compile_dequantize_nvfp4_kernel,
     compile_group_norm_silu_pad3d_kernel,
     compile_group_norm_stats3d_kernel,
+    compile_int8_mpp_matmul_kernel,
     compile_layernorm_kernel,
+    compile_mxfp8_mpp_gemm_kernel,
+    compile_nvfp4_mpp_gemm_kernel,
+    compile_quantize_fp8_kernel,
+    compile_quantize_int8_rowwise_kernel,
+    compile_quantize_mxfp8_kernel,
+    compile_quantize_nvfp4_kernel,
     compile_rms_gated_residual_kernel,
     compile_rms_rope_kernel,
     compile_rmsnorm_kernel,
@@ -36,6 +46,16 @@ def main() -> None:
             "gn_silu_pad3d",
             "apply_rope",
             "rms_rope",
+            "q_fp8",
+            "dq_fp8",
+            "q_mxfp8",
+            "dq_mxfp8",
+            "q_nvfp4",
+            "dq_nvfp4",
+            "q_int8_row",
+            "int8_linear_m4",
+            "mxfp8_gemm_m4",
+            "nvfp4_gemm_m4",
             "softmax",
             "gemm_m4",
             "gemm_m3",
@@ -70,6 +90,26 @@ def main() -> None:
         k = compile_rope_kernel(args.dtype, "float32", paired=True)
     elif args.kernel == "rms_rope":
         k = compile_rms_rope_kernel(args.dtype, "float32", args.dtype, paired=True)
+    elif args.kernel == "q_fp8":
+        k = compile_quantize_fp8_kernel(args.dtype, "e4m3fn")
+    elif args.kernel == "dq_fp8":
+        k = compile_dequantize_fp8_kernel(args.dtype, "e4m3fn")
+    elif args.kernel == "q_mxfp8":
+        k = compile_quantize_mxfp8_kernel(args.dtype)
+    elif args.kernel == "dq_mxfp8":
+        k = compile_dequantize_mxfp8_kernel(args.dtype, "e4m3fn")
+    elif args.kernel == "q_nvfp4":
+        k = compile_quantize_nvfp4_kernel(args.dtype, hi_first=True)
+    elif args.kernel == "dq_nvfp4":
+        k = compile_dequantize_nvfp4_kernel(args.dtype, hi_first=True)
+    elif args.kernel == "q_int8_row":
+        k = compile_quantize_int8_rowwise_kernel(args.dtype, mode="rms_modulated")
+    elif args.kernel == "int8_linear_m4":
+        k = compile_int8_mpp_matmul_kernel(args.dtype, has_bias=True, has_residual=True)
+    elif args.kernel == "mxfp8_gemm_m4":
+        k = compile_mxfp8_mpp_gemm_kernel(args.dtype, has_bias=True, per_tensor=False)
+    elif args.kernel == "nvfp4_gemm_m4":
+        k = compile_nvfp4_mpp_gemm_kernel(args.dtype, has_bias=True, hi_first=True)
     elif args.kernel == "softmax":
         k = build_softmax_kernel(1024, 4096, dtype="float16")
     elif args.kernel == "gemm_m4":
