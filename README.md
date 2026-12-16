@@ -11,8 +11,8 @@
 
 Hari covers two complementary operator tiers — all zero-recompile and exportable to standalone MSL via `ShaderExportSpec` (zero TileLang dependency at inference time):
 
-- **Metal 4 (M5+):** Dual-engine **FP16 & BF16 FlashAttention** (Dense, Token-Causal `bottom_right`/`top_left`, Block-Causal `P >= 1`, Sliding Window + Attention Sinks / StreamingLLM, Varlen Document Packing, MHA/GQA, asymmetric DeepSeek MLA `192/128` & `576/512`) and cooperative-tensor **GEMM**.
-- **Metal 3 (M1–M5):** Zero-recompile DiT & Video-VAE fused kernels — **RMSNorm / LayerNorm**, **AdaLN / RMS-AdaLN**, **RMS Gated Residual**, **GroupNorm3D + SiLU + Causal Reflect/Zero Pad** (`channels_last_3d`), all **16 RoPE & fused RMS-RoPE** variants (interleaved / split-half, paired / single, strided packed-QKV in-place, GQA, partial `rot_dim`), **SwiGLU (`silu_mul`)**, **Softmax**, **Metal 3 GEMM**, and **Elementwise** primitives.
+- **Metal 4 (M5+):** Dual-engine **FP16 & BF16 FlashAttention** (Dense, Token-Causal `bottom_right`/`top_left`, Block-Causal `P >= 1`, Sliding Window + Attention Sinks / StreamingLLM, Varlen Document Packing, MHA/GQA, asymmetric DeepSeek MLA `192/128` & `576/512`), **native INT8 W8A8 Linear** (`int8_linear`, `int8_linear_modulated`, `int8_linear_rms_modulated`, `mm_int8` — **89.8 TOPS**, 1.43× faster than BF16 `F.linear`), on-the-fly SMEM-dequant **NVFP4 / MXFP8 / FP8** MPP GEMM, and cooperative-tensor **GEMM**.
+- **Metal 3 (M1–M5):** Zero-recompile DiT, Video-VAE & Quantization kernels — **RMSNorm / LayerNorm**, **AdaLN / RMS-AdaLN**, **RMS Gated Residual**, **GroupNorm3D + SiLU + Causal Reflect/Zero Pad** (`channels_last_3d`), all **16 RoPE & fused RMS-RoPE** variants, **FP8 (`e4m3fn` & `e5m2`) / MXFP8 (`e8m0fnu`) / NVFP4 (block-16 E2M1) / INT8** quantize & dequantize, **SwiGLU (`silu_mul`)**, **Softmax**, **Metal 3 GEMM**, and **Elementwise** primitives.
 
 Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB/s, macOS 26.7.1, Xcode 26 SDK, `tilelang==0.1.16`, `torch==2.15.0`):
 
@@ -33,6 +33,10 @@ Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB
 | **GroupNorm3D + SiLU + Pad** | Metal 3 | `1×128×17×64×64` (Causal Reflect) | FP16 / BF16 | 0.721 / 0.721 ms | **0.157 / 0.158 ms** (`363.0 GB/s`) | **4.60× / 4.58×** |
 | **Apply RoPE (Paired)** | Metal 3 | `1×24×4096×128` (Flux) | FP16 / BF16 | 2.14 / 2.18 ms | **0.226 / 0.226 ms** (`463.7 GB/s`) | **9.46× / 9.63×** |
 | **Fused RMS-RoPE (Packed QKV `_`)** | Metal 3 | `1×4096×[3×24]×128` in-place | FP16 / BF16 | 3.03 / 3.02 ms | **0.316 / 0.312 ms** (`336.2 GB/s`) | **9.61× / 9.69×** |
+| **INT8 W8A8 Linear (`int8_linear`)** | Metal 4 | `4096×12288×3072` (Flux FFN) | BF16 | 9.01 ms (`BF16`: 4.94 ms) | **3.44 ms (`89.8 TOPS`)** | **2.62× ck / 1.43× BF16** |
+| **INT8 Linear + RMSNorm + Mod** | Metal 4 | `4096×3072×3072` (Flux DiT) | BF16 | 3.34 ms (`BF16`: 1.35 ms) | **1.02 ms (`75.9 TOPS`)** | **3.28× ck / 1.32× BF16** |
+| **NVFP4 Scaled MM (Large / Small M)** | M3 / M4 | `4096×12288×3072` / `64×12288×3072` | BF16 | 9.11 / 3.51 ms | **5.19 ms (`59.6 TF`) / 0.36 ms** | **1.75× / 9.87×** |
+| **Dequant NVFP4 / Quant INT8 Row** | Metal 3 | `4096×3072` | BF16 | 0.99 / 0.74 ms | **0.078 / 0.072 ms** (`411 / 523 GB/s`) | **12.61× / 10.26×** |
 | **Fused SwiGLU (`silu_mul`)** | Metal 3 | `16,777,216` elements | FP16 | 281.3 GB/s (0.36 ms) | **422.9 GB/s (0.24 ms)** | **1.50×** |
 
 > **Hardware ceiling:** Apple M5 Max's 40 GPU cores with Metal 4 Neural Accelerators give **~66–70 TFLOPS** theoretical dense FP16/BF16 MMA peak; local MAMF GEMM sweeps peak at **58.8 TF FP16 / 59.9 TF BF16** median (**62.2 TF** max). Sustained **53.61 TF** in `hari.flash_attention` is **89.5% of achievable GEMM throughput**.
@@ -109,13 +113,26 @@ freqs = torch.randn(1, 4096, 1, 64, 2, 2, device=device, dtype=torch.float32)
 qs, ks = torch.ones(128, device=device, dtype=dtype), torch.ones(128, device=device, dtype=dtype)
 hari.rms_rope_(qkv[:, :, :24, :], qkv[:, :, 24:48, :], freqs, qs, ks)
 
-# 4. General-purpose & Metal 4 GEMM / Activation / Reduction primitives
+# 4. P2 Quantization: FP8 (E4M3FN/E5M2), MXFP8 (E8M0), NVFP4 & 89.8 TOPS Metal 4 INT8 Linear
+w_bf = torch.randn(3072, 3072, device=device, dtype=dtype)
+w_i8, w_scale = hari.quantize_int8_tensorwise(w_bf)
+y_i8 = hari.int8_linear(x, w_i8, w_scale, out_dtype=dtype)                           # Metal 4 MPP W8A8
+y_i8_mod = hari.int8_linear_rms_modulated(x, w, 1e-6, scale, w_i8, w_scale)          # Fused RMS+Mod+INT8
+
+ts = (w_bf.abs().max().float() / (6.0 * 448.0)).clamp(min=1e-6)
+q_nv4, s_nv4 = hari.quantize_nvfp4(w_bf, ts)                                         # Block-16 E2M1 + swizzled FP8
+w_dq = hari.dequantize_nvfp4(q_nv4, ts, s_nv4, output_type=dtype)                    # 411 GB/s Metal 3
+
+q_mx, s_mx = hari.quantize_mxfp8(w_bf)                                               # Native e8m0fnu on MPS!
+y_mx = hari.scaled_mm_mxfp8(q_mx, q_mx, s_mx, s_mx, out_dtype=dtype)
+
+# 5. General-purpose & Metal 4 GEMM / Activation / Reduction primitives
 y_prob = hari.softmax(x.reshape(-1, 3072))
 y_act  = hari.silu_mul(x, x)
 y_mm   = hari.gemm(torch.randn(2048, 2048, device=device, dtype=torch.float16),
                    torch.randn(2048, 2048, device=device, dtype=torch.float16))
 
-# 5. Export any dynamic kernel to standalone MSL JSON (reload without TileLang)
+# 6. Export any dynamic kernel to standalone MSL JSON (reload without TileLang)
 from hari.ops.norm import compile_adaln_kernel
 from hari.runtime import MetalDynamicKernel, ShaderExportSpec
 
@@ -131,6 +148,9 @@ reloaded = MetalDynamicKernel.from_spec(ShaderExportSpec.from_dict(spec.to_dict(
 | **Norm & Modulation** (`hari.ops.norm`) | Metal 3 (M1–M5) | Yes | Yes | `rmsnorm`, `layernorm`, `adaln`, `rms_adaln`, `rms_gated_residual` | Vec4-coalesced `simd_sum` row kernels; up to **533 GB/s** (**18.4×** `rms_adaln`, **9.9×** `adaln`, **4.1×** `rms_gated_residual`, **1.23×** `layernorm`) |
 | **GroupNorm3D** (`hari.ops.norm`) | Metal 3 (M1–M5) | Yes | Yes | `group_norm_stats3d`, `group_norm_silu_pad3d`, `group_norm_silu_pad3d_out` | 2-stage coalesced spatial-split stats (**10.1×**) + 3D-grid `w_tile=16` hoisted-FMA GroupNorm+SiLU+reflect/zero pad (**4.6×**), `channels_last_3d` / `NCDHW`, row-strip `stats`, `out` frame views |
 | **RoPE & RMS-RoPE** (`hari.ops.rope`) | Metal 3 (M1–M5) | Yes | Yes | `apply_rope{1,}{_,}`, `apply_rope_split_half{1,}{_,}`, `rms_rope{1,}{_,}`, `rms_rope_split_half{1,}{_,}` (16 ops) | 4-warp / 0-SMEM / 0-barrier strided kernels; native packed-QKV in-place (**9.7×**), GQA, partial `rot_dim`, 2D–6D `freqs_cis` broadcast, overlap & autograd safety checks |
+| **Quantization — FP8 & MXFP8** (`hari.ops.quant`) | Metal 3 + M4 | Yes | Yes | `quantize_per_tensor_fp8`, `dequantize_per_tensor_fp8`, `quantize_mxfp8`, `dequantize_mxfp8`, `scaled_mm_fp8`, `scaled_mm_mxfp8` | Bit-exact IEEE E4M3FN, **E5M2**, and **MXFP8 E8M0** via zero-copy `uint8` views (unlocks formats PyTorch MPS lacks); up to **489 GB/s** (**3.8×**) & **58.1 TF** `scaled_mm_mxfp8` |
+| **Quantization — NVFP4** (`hari.ops.quant`) | Metal 3 + M4 | Yes | Yes | `quantize_nvfp4`, `dequantize_nvfp4`, `scaled_mm_nvfp4` | 0-SMEM half-warp butterfly E2M1 RTNE quantizer + fused `SWIZZLE_32_4_4` dequantizer (**411 GB/s**, **12.6×**); auto-dispatched Metal 4 SMEM-dequant (**9.9×** small-M, 0 temp RAM) & **59.6 TF** large-M |
+| **Quantization — INT8 W8A8** (`hari.ops.quant`) | Metal 3 + M4 | Yes | Yes | `quantize_int8_rowwise`, `quantize_int8_tensorwise`, `dequantize_int8_simple`, `mm_int8`, `int8_linear`, `int8_linear_modulated`, `int8_linear_rms_modulated` | **523 GB/s** rowwise quantizer (**10.3×**) w/ fused `rms_norm`/`gelu_tanh`/`swiglu`/`situ`/`modulation`; **89.8 TOPS** Metal 4 MPP `int8×int8→int32` w/ 0 weight copy & fused scale/bias/residual epilogue (**1.43× native BF16**) |
 | **GEMM** (`hari.ops.gemm`) | Metal 4 / M3 | Static | — | `gemm` | Metal 4 cooperative tensor direct GG (`mpp::tensor_ops::matmul2d`) & Metal 3 `simdgroup_matrix` SS |
 | **Activations** (`hari.ops.activation`) | Metal 3 (M1–M5) | Static | — | `silu_mul` | Fused SwiGLU (`silu(gate) * up`) in single DRAM pass (**422.9 GB/s**, **1.50×** PyTorch) |
 | **Reductions** (`hari.ops.reduction`) | Metal 3 (M1–M5) | Static | — | `softmax` | Numerically stable 3-pass threadgroup tree Softmax (**304.4 GB/s**, **1.13×** PyTorch) |
@@ -239,7 +259,37 @@ Full design details are in [docs/architecture.md](docs/architecture.md). To add 
 
 </details>
 
-### 4. Primitives Scaling: GEMM (vs N) & RMSNorm / Softmax (vs Hidden Dim D)
+### 4. P2 Quantization (FP8 / MXFP8 / NVFP4 / INT8 W8A8)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/p2-quant-dark.svg">
+  <img src="docs/images/p2-quant-light.svg" width="920" alt="Hari P2 Quantization Bandwidth and Metal 4 INT8 W8A8, NVFP4, MXFP8 Throughput on Apple M5 Max">
+</picture>
+
+<details>
+<summary>Full verified P2 Quantization table (Apple M5 Max · BF16 · FP8 / MXFP8 / NVFP4 / INT8 W8A8)</summary>
+
+| Operator | Shape | Tier | Baseline | Ref | **Hari** | Metric | Speedup |
+|---|---|---|---|---:|---:|---:|---:|
+| `quantize_per_tensor_fp8` | `4096×3072` | Metal 3 | `ck-eager` | 0.295 ms | **0.077 ms** | 488.9 GB/s | **3.82×** |
+| `dequantize_per_tensor_fp8` | `4096×3072` | Metal 3 | `ck-eager` | 0.193 ms | **0.081 ms** | 464.8 GB/s | **2.38×** |
+| `quantize_mxfp8` | `4096×3072` | Metal 3 | *(MPS unsupported)* | — | **0.173 ms** | 220.6 GB/s | **native MPS** |
+| `dequantize_mxfp8` | `4096×3072` | Metal 3 | *(MPS unsupported)* | — | **0.111 ms** | 342.7 GB/s | **native MPS** |
+| `quantize_nvfp4` | `4096×3072` | Metal 3 | — | — | **0.264 ms** | 122.3 GB/s | bit-exact |
+| `dequantize_nvfp4` | `4096×3072` | Metal 3 | `ck-eager` | 0.989 ms | **0.078 ms** | 411.3 GB/s | **12.61×** |
+| `quantize_int8_rowwise` | `4096×3072` | Metal 3 | `ck-eager` | 0.741 ms | **0.072 ms** | 522.7 GB/s | **10.26×** |
+| `int8_linear` | `4096×3072×3072` | Metal 4 | `ck-eager` / `BF16` | 2.857 / 1.346 ms | **1.014 ms** | **76.24 TOPS** | **2.82× / 1.33×** |
+| `int8_linear_rms_modulated` | `4096×3072×3072` | Metal 4 | `ck-eager` / `BF16` | 3.338 / 1.346 ms | **1.019 ms** | **75.87 TOPS** | **3.28× / 1.32×** |
+| `int8_linear` | `4096×12288×3072` | Metal 4 | `ck-eager` / `BF16` | 9.006 / 4.938 ms | **3.444 ms** | **89.79 TOPS** | **2.62× / 1.43×** |
+| `int8_linear` (decode) | `64×12288×3072` | Metal 4 | `ck-eager` / `BF16` | 0.970 / 0.221 ms | **0.149 ms** | **32.50 TOPS** | **6.52× / 1.48×** |
+| `scaled_mm_nvfp4` | `4096×3072×3072` | M3+MPS | `ck-eager` | 3.123 ms | **1.462 ms** | **52.87 TF** | **2.14×** |
+| `scaled_mm_nvfp4` | `4096×12288×3072` | M3+MPS | `ck-eager` | 9.108 ms | **5.190 ms** | **59.58 TF** | **1.75×** |
+| `scaled_mm_nvfp4` (decode) | `64×12288×3072` | Metal 4 | `ck-eager` | 3.507 ms | **0.355 ms** | **13.59 TF** | **9.87×** |
+| `scaled_mm_mxfp8` | `4096×12288×3072` | M3+MPS | *(MPS unsupported)* | — | **5.322 ms** | **58.11 TF** | **93% BF16** |
+
+</details>
+
+### 5. Primitives Scaling: GEMM (vs N) & RMSNorm / Softmax (vs Hidden Dim D)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/primitives-dark.svg">
@@ -277,6 +327,10 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 │   │   │   ├── rowwise.py           # rmsnorm, layernorm, adaln, rms_adaln, rms_gated_residual
 │   │   │   └── group_norm3d.py      # group_norm_stats3d, group_norm_silu_pad3d(_out)
 │   │   ├── rope.py                  # All 16 RoPE & fused RMS-RoPE ops (strided / in-place / GQA)
+│   │   ├── quant/                   # P2 Quantization (Metal 3 M1–M5 + Metal 4 MPP M5+)
+│   │   │   ├── fp8.py               # Per-tensor FP8 (E4M3FN/E5M2), MXFP8 (E8M0) & scaled_mm_*
+│   │   │   ├── nvfp4.py             # Block-16 E2M1 NVFP4 quant/dequant & scaled_mm_nvfp4
+│   │   │   └── int8.py              # Row/tensor INT8 quant/dequant, mm_int8 & 89.8 TOPS int8_linear*
 │   │   ├── gemm.py                  # gemm() — Metal 4 cooperative tensor GG & Metal 3 SS
 │   │   ├── activation.py            # silu_mul() — Fused SwiGLU
 │   │   ├── reduction.py             # softmax() — Numerically stable row-wise Softmax
@@ -286,14 +340,15 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 ├── benchmarks/
 │   ├── attention.py                 # FlashAttention benchmark suite (--mode, --dtype, --json)
 │   ├── p1_ops.py                    # P1 Metal 3 DiT & VAE benchmark suite (--suite, --dtypes, --repeats)
+│   ├── p2_quant.py                  # P2 Quantization & W8A8/NVFP4/MXFP8 benchmark suite
 │   ├── sweep.py                     # Sequence-length & head-dimension scaling sweeps
 │   ├── primitives.py                # Elementwise, Norm, Reduction & GEMM benchmarks
-│   └── inspect_msl.py               # Dump generated MSL for primitives, P1 kernels & Engine A / B
+│   └── inspect_msl.py               # Dump generated MSL for primitives, P1/P2 kernels & Engine A / B
 ├── docs/
 │   ├── architecture.md              # Dual-Engine architecture & 3-segment scheduling
 │   ├── adding-an-op.md              # Contributor guide: adding a new operator to hari.ops
 │   ├── tilelang-metal4-notes.md     # M5 Max MAMF ceiling & TileLang 0.1.16 Metal 4 notes
-│   └── images/                      # Stdlib-only dual-theme SVG generators + 12 SVGs
+│   └── images/                      # Stdlib-only dual-theme SVG generators + 14 SVGs
 └── tests/
     ├── test_env.py                  # Metal 4 / MPS / TileLang environment checks
     ├── test_runtime_export.py       # P0 meta buffers, capabilities & pure-MSL ShaderExportSpec
@@ -301,6 +356,7 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
     ├── test_attention.py            # 124 tests: Dense/Causal/Block/SWA+Sink/Varlen/zero-recompile
     ├── test_norm.py                 # 128 tests: RMSNorm/LayerNorm/AdaLN/Residual/GroupNorm3D
     ├── test_rope.py                 # 159 tests: all 16 RoPE/RMS-RoPE ops, packed QKV, GQA, safety
+    ├── test_quant.py                # 74 tests: FP8/MXFP8/NVFP4/INT8, Metal 4 MPP linear & export
     ├── test_gemm.py                 # Metal 3 & Metal 4 GEMM tests
     ├── test_reduction.py            # RMSNorm & Softmax kernel tests
     └── test_elementwise.py          # Vector Add & SwiGLU kernel tests
@@ -309,11 +365,14 @@ Full technical notes are in [docs/tilelang-metal4-notes.md](docs/tilelang-metal4
 ## Reproducing
 
 ```bash
-# Run the full 458-test FP16 & BF16 verification suite on MPS
+# Run the full 532-test FP16 & BF16 verification suite on MPS
 .venv/bin/python -m pytest
 
 # Benchmark P1 Metal 3 DiT & Video-VAE kernels (suites: all, norm, gn3d, rope)
 .venv/bin/python benchmarks/p1_ops.py --suite all --dtypes fp16 bf16 --repeats 10 --json results/p1_ops.json
+
+# Benchmark P2 Quantization & Metal 4 INT8 W8A8 / NVFP4 / MXFP8 linear
+.venv/bin/python benchmarks/p2_quant.py --suite all --repeats 10 --json results/p2_quant.json
 
 # Run sequence-length and head-dimension scaling sweeps
 .venv/bin/python benchmarks/sweep.py --json results/sweep.json

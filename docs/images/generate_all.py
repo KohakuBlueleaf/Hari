@@ -777,6 +777,108 @@ def draw_p1_ops(theme: str) -> str:
     return s.finish(H)
 
 
+# ---------------------------------------------------------------------------
+# Figure 7: P2 Quantization Bandwidth & Metal 4 INT8/NVFP4/MXFP8 Linear
+# ---------------------------------------------------------------------------
+
+# (label, ref_gbps or None, hari_gbps, badge)
+P2_QD_BF16 = [
+    ("quant_int8_row", 51.0, 522.7, "10.3×"),
+    ("quant_fp8", 128.0, 488.9, "3.82×"),
+    ("dequant_fp8", 195.5, 464.8, "2.38×"),
+    ("dequant_nvfp4", 32.6, 411.3, "12.6×"),
+    ("dequant_mxfp8", None, 342.7, "MPS*"),
+    ("quant_mxfp8", None, 220.6, "MPS*"),
+]
+
+# (label, ref_tf_or_none, bf16_tf_or_none, hari_tf, badge)
+P2_LIN_BF16 = [
+    ("int8 4K×12K×3K", 34.3, 62.6, 89.8, "2.62×"),
+    ("int8 4K×3K×3K", 27.1, 57.4, 76.2, "2.82×"),
+    ("int8+rmsmod 4K", 23.2, 57.4, 75.9, "3.28×"),
+    ("nvfp4 4K×12K×3K", 34.0, 62.6, 59.6, "1.75×"),
+    ("mxfp8 4K×12K×3K", None, 62.6, 58.1, "MPS*"),
+    ("int8 64×12K×3K", 5.0, 21.9, 32.5, "6.52×"),
+]
+
+
+def draw_p2_quant(theme: str) -> str:
+    W = 920
+    H = 382
+    s = Svg(theme, "Hari P2 Quantization (FP8, MXFP8, NVFP4, INT8 W8A8) Bandwidth & Throughput on Apple M5 Max", W)
+    c = s.c
+
+    panel(
+        s,
+        16,
+        14,
+        W - 32,
+        H - 28,
+        "P2 Quantization — Metal 3 Quant/Dequant (M1–M5) & Metal 4 MPP Linear (M5+)",
+        "m",
+        "Apple M5 Max · BF16 · zero-recompile",
+    )
+    legend(
+        s,
+        30,
+        56,
+        [
+            ("Hari (Metal 3 / Metal 4)", "b"),
+            ("PyTorch BF16 F.linear", "m"),
+            ("ck-eager MPS", "a"),
+        ],
+    )
+
+    y_top = 86
+    dy = 37
+    y_bot = y_top + len(P2_QD_BF16) * dy
+
+    # Left: Quant / Dequant Bandwidth (GB/s)
+    lx0, lx1 = 152.0, 404.0
+    s.text(lx0, y_top - 6, "Quant / Dequant Bandwidth (4096×3072)", 10.8, c["fg"], bold=True)
+    kl = axis_x(s, lx0, lx1, y_bot, y_top + 2, 600.0, 150.0, "GB/s")
+
+    for idx, (lbl, ref_bw, hari_bw, badge) in enumerate(P2_QD_BF16):
+        cy = y_top + 19 + idx * dy
+        if idx % 2 == 1:
+            s.rect(28, cy - 18, 424, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(lx0 - 8, cy + 3, lbl, 10.3, c["fg"], bold=True, mono=True, anchor="end")
+        s.rect(lx0, cy - 12, hari_bw * kl, 12, c["b"][1], c["b"][0], rx=2, sw=1.0)
+        if ref_bw is not None:
+            s.rect(lx0, cy + 2, ref_bw * kl, 8, c["a"][1], c["a"][0], rx=2, sw=0.9)
+        b_clr = "r" if badge.endswith("×") else "w"
+        s.text(448, cy + 2, badge, 10.0, c[b_clr][0], bold=True, mono=True, anchor="end")
+        s.text(lx0 + hari_bw * kl + 4, cy - 3, f"{hari_bw:.0f}", 9.0, c["b"][0], bold=True, mono=True)
+
+    # Right: Quantized Linear Throughput (TOPS / TFLOPS)
+    rx0, rx1 = 588.0, 842.0
+    s.text(rx0, y_top - 6, "Quantized Linear Throughput (Flux DiT)", 10.8, c["fg"], bold=True)
+    kr = axis_x(s, rx0, rx1, y_bot, y_top + 2, 100.0, 25.0, "TOPS / TFLOPS")
+
+    for idx, (lbl, ref_tf, bf_tf, hari_tf, badge) in enumerate(P2_LIN_BF16):
+        cy = y_top + 19 + idx * dy
+        if idx % 2 == 1:
+            s.rect(466, cy - 18, 426, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(rx0 - 8, cy + 3, lbl, 10.3, c["fg"], bold=True, mono=True, anchor="end")
+        s.rect(rx0, cy - 14, hari_tf * kr, 11, c["b"][1], c["b"][0], rx=2, sw=1.0)
+        if bf_tf is not None:
+            s.rect(rx0, cy - 2, bf_tf * kr, 7, c["m"][1], c["m"][0], rx=1.5, sw=0.8)
+        if ref_tf is not None:
+            s.rect(rx0, cy + 6, ref_tf * kr, 7, c["a"][1], c["a"][0], rx=1.5, sw=0.8)
+        b_clr = "r" if badge.endswith("×") else "w"
+        s.text(888, cy + 2, badge, 10.0, c[b_clr][0], bold=True, mono=True, anchor="end")
+        s.text(rx0 + hari_tf * kr + 4, cy - 5, f"{hari_tf:.1f}", 9.0, c["b"][0], bold=True, mono=True)
+
+    s.text(
+        30,
+        H - 22,
+        "*MXFP8 (e8m0fnu) & FP8 E5M2 run natively via zero-copy uint8 views where PyTorch MPS eager fails. INT8 W8A8 hits 89.8 TOPS (1.43× native BF16 F.linear).",
+        10.0,
+        c["mute"],
+    )
+    return s.finish(H)
+
+
 def main() -> None:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     figures = {
@@ -786,6 +888,7 @@ def main() -> None:
         "headdim": draw_headdim,
         "primitives": draw_primitives,
         "p1-ops": draw_p1_ops,
+        "p2-quant": draw_p2_quant,
     }
     paths = write_figures(figures, out)
     print(f"Generated {len(paths)} SVGs in {paths[0].parent}")
