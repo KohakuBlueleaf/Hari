@@ -20,43 +20,6 @@
 | **INT8 Linear** | M3 / M4 | `quantize_int8_rowwise`, `quantize_int8_tensorwise`, `dequantize_int8_simple`, `mm_int8`, `int8_linear`, `int8_linear_modulated`, `int8_linear_rms_modulated` |
 | **Primitives** | M3 / M4 | `gemm`, `silu_mul`, `softmax`, `vector_add` |
 
-## Benchmarks
-
-Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB/s, macOS 26.7.1, Xcode 26 SDK, `tilelang==0.1.16`, `torch==2.15.0`). Hardware ceiling: **58.8 TF FP16 / 59.9 TF BF16** median GEMM (`62.2 TF` max).
-
-### 1. FlashAttention — Sequence Length & Head Dimension Scaling
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/seqlen-dark.svg">
-  <img src="docs/images/seqlen-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Sequence Length (Dense, Causal, Block-Causal, SWA+Sink)">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/headdim-dark.svg">
-  <img src="docs/images/headdim-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Head Dimension (64, 96, 128, 192/128 MLA, 256)">
-</picture>
-
-### 2. Fused Norm, GroupNorm3D & RoPE (Metal 3, M1–M5)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fused-ops-dark.svg">
-  <img src="docs/images/fused-ops-light.svg" width="920" alt="Hari Metal 3 Fused Norm, GroupNorm3D and RoPE Effective Memory Bandwidth and Speedup on Apple M5 Max (BF16)">
-</picture>
-
-### 3. Quantization & Native INT8 W8A8 Linear (FP8 / MXFP8 / NVFP4 / INT8)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/quant-dark.svg">
-  <img src="docs/images/quant-light.svg" width="920" alt="Hari Quantization Bandwidth and Metal 4 INT8 W8A8, NVFP4, MXFP8 Throughput on Apple M5 Max">
-</picture>
-
-### 4. Primitives Scaling — GEMM, RMSNorm & Softmax
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/primitives-dark.svg">
-  <img src="docs/images/primitives-light.svg" width="920" alt="Hari GEMM, RMSNorm and Softmax Scaling Line Plots on Apple M5 Max">
-</picture>
-
 ## Install
 
 Requires Apple Silicon (`M1–M5`) and Python 3.12+. All **Metal 3** operators run across M1–M5; **Metal 4** operators (FlashAttention, native MPP INT8/GEMM) require M5+ with macOS 26+ / Xcode 26 SDK. The distribution package is `hari-metal`; the Python module is `hari`.
@@ -132,6 +95,43 @@ from hari.runtime import MetalDynamicKernel, ShaderExportSpec
 spec = compile_adaln_kernel("bfloat16", subtract_mean=False).export_spec()
 reloaded = MetalDynamicKernel.from_spec(ShaderExportSpec.from_dict(spec.to_dict()))
 ```
+
+## Benchmarks
+
+Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB/s, macOS 26.7.1, Xcode 26 SDK, `tilelang==0.1.16`, `torch==2.15.0`). Hardware ceiling: **58.8 TF FP16 / 59.9 TF BF16** median GEMM (`62.2 TF` max).
+
+### 1. FlashAttention — Sequence Length & Head Dimension Scaling
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/seqlen-dark.svg">
+  <img src="docs/images/seqlen-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Sequence Length (Dense, Causal, Block-Causal, SWA+Sink)">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/headdim-dark.svg">
+  <img src="docs/images/headdim-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Head Dimension (64, 96, 128, 192/128 MLA, 256)">
+</picture>
+
+### 2. Fused Norm, GroupNorm3D & RoPE (Metal 3, M1–M5)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fused-ops-dark.svg">
+  <img src="docs/images/fused-ops-light.svg" width="920" alt="Hari Metal 3 Fused Norm, GroupNorm3D and RoPE Effective Memory Bandwidth and Speedup on Apple M5 Max (BF16)">
+</picture>
+
+### 3. Quantization & Native INT8 W8A8 Linear (FP8 / MXFP8 / NVFP4 / INT8)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/quant-dark.svg">
+  <img src="docs/images/quant-light.svg" width="920" alt="Hari Quantization Bandwidth and Metal 4 INT8 W8A8, NVFP4, MXFP8 Throughput on Apple M5 Max">
+</picture>
+
+### 4. Primitives Scaling — GEMM, RMSNorm & Softmax
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/primitives-dark.svg">
+  <img src="docs/images/primitives-light.svg" width="920" alt="Hari GEMM, RMSNorm and Softmax Scaling Line Plots on Apple M5 Max">
+</picture>
 
 ## Architecture
 
