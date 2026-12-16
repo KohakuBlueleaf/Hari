@@ -17,7 +17,8 @@
 | **Norm & Modulation** | Metal 3 | `rmsnorm`, `layernorm`, `adaln`, `rms_adaln`, `rms_gated_residual`, `group_norm_stats3d`, `group_norm_silu_pad3d`, `group_norm_silu_pad3d_out` |
 | **RoPE** | Metal 3 | `apply_rope{1,}{_,}`, `apply_rope_split_half{1,}{_,}`, `rms_rope{1,}{_,}`, `rms_rope_split_half{1,}{_,}` |
 | **FP8 / MXFP8 / NVFP4** | M3 / M4 | `quantize_per_tensor_fp8`, `dequantize_per_tensor_fp8`, `scaled_mm_fp8`, `quantize_mxfp8`, `dequantize_mxfp8`, `scaled_mm_mxfp8`, `quantize_nvfp4`, `dequantize_nvfp4`, `scaled_mm_nvfp4` |
-| **INT8 Linear** | M3 / M4 | `quantize_int8_rowwise`, `quantize_int8_tensorwise`, `dequantize_int8_simple`, `mm_int8`, `int8_linear`, `int8_linear_modulated`, `int8_linear_rms_modulated` |
+| **INT8 (W8A8 / W8A16)** | M3 / M4 | `quantize_int8_rowwise`, `quantize_int8_tensorwise`, `quantize_int8_groupwise`, `dequantize_int8_simple`, `dequantize_int8_groupwise`, `mm_int8`, `int8_linear`, `int8_linear_modulated`, `int8_linear_rms_modulated`, `w8a16_linear` |
+| **INT4 (W4A16 / W4A8)** | M3 / M4 | `quantize_int4`, `dequantize_int4`, `w4a16_linear` (`int4_linear`), `w4a8_linear` |
 | **Primitives** | M3 / M4 | `gemm`, `silu_mul`, `softmax`, `vector_add` |
 
 ## Install
@@ -75,11 +76,19 @@ freqs = torch.randn(1, 4096, 1, 64, 2, 2, device=device, dtype=torch.float32)
 qs, ks = torch.ones(128, device=device, dtype=dtype), torch.ones(128, device=device, dtype=dtype)
 hari.rms_rope_(qkv[:, :, :24, :], qkv[:, :, 24:48, :], freqs, qs, ks)
 
-# 3. Quantization & Native INT8 W8A8 Linear (FP8 / MXFP8 / NVFP4 / INT8)
+# 3. Quantization & Native INT8 / INT4 Linear (FP8 / MXFP8 / NVFP4 / INT8 / INT4)
 w_bf = torch.randn(3072, 3072, device=device, dtype=dtype)
 w_i8, w_scale = hari.quantize_int8_tensorwise(w_bf)
 y_i8 = hari.int8_linear(x, w_i8, w_scale, out_dtype=dtype)
 y_i8 = hari.int8_linear_rms_modulated(x, w, 1e-6, scale, w_i8, w_scale)
+
+w_i8g, w_s8g = hari.quantize_int8_groupwise(w_bf, group_size=128)
+y_w8a16 = hari.w8a16_linear(x, w_i8g, w_s8g, group_size=128)
+
+w_i4, w_s4, w_z4 = hari.quantize_int4(w_bf, group_size=128, symmetric=False)
+y_w4a16 = hari.w4a16_linear(x, w_i4, w_s4, w_z4, group_size=128)
+w_i4_sym, w_s4_sym, _ = hari.quantize_int4(w_bf, group_size=None, symmetric=True)
+y_w4a8 = hari.w4a8_linear(x, w_i4_sym, w_s4_sym, group_size=None)
 
 ts = (w_bf.abs().max().float() / (6.0 * 448.0)).clamp(min=1e-6)
 q_nv4, s_nv4 = hari.quantize_nvfp4(w_bf, ts)
@@ -119,11 +128,11 @@ Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB
   <img src="docs/images/fused-ops-light.svg" width="920" alt="Hari Metal 3 Fused Norm, GroupNorm3D and RoPE Effective Memory Bandwidth and Speedup on Apple M5 Max (BF16)">
 </picture>
 
-### 3. Quantization & Native INT8 W8A8 Linear (FP8 / MXFP8 / NVFP4 / INT8)
+### 3. Quantization & Native INT8 / INT4 Linear (FP8 / MXFP8 / NVFP4 / W8A8 / W8A16 / W4A16 / W4A8)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/quant-dark.svg">
-  <img src="docs/images/quant-light.svg" width="920" alt="Hari Quantization Bandwidth and Metal 4 INT8 W8A8, NVFP4, MXFP8 Throughput on Apple M5 Max">
+  <img src="docs/images/quant-light.svg" width="920" alt="Hari Quantization Bandwidth and Metal 4 INT8, INT4 W4A16/W4A8, W8A16, NVFP4, MXFP8 Throughput and Decode Speedup on Apple M5 Max">
 </picture>
 
 ### 4. Primitives Scaling — GEMM, RMSNorm & Softmax
@@ -170,27 +179,28 @@ Full design details are in [docs/architecture.md](docs/architecture.md) and [doc
 │   │   ├── attention/               # Dual-Engine Metal 4 FlashAttention (common, engine_*, dispatch)
 │   │   ├── norm/                    # rowwise.py (RMS/Layer/AdaLN/Res) & group_norm3d.py
 │   │   ├── rope.py                  # 16 RoPE & fused RMS-RoPE ops (strided / in-place / GQA)
-│   │   ├── quant/                   # fp8.py, nvfp4.py, int8.py (Metal 3 + Metal 4 MPP)
+│   │   ├── quant/                   # fp8.py, nvfp4.py, int8.py, int4.py, w8a16.py (M3 + M4 MPP)
 │   │   ├── gemm.py                  # Metal 4 GG & Metal 3 SS GEMM
 │   │   ├── activation.py            # Fused SwiGLU (silu_mul)
 │   │   ├── reduction.py             # Row-wise Softmax
 │   │   └── elementwise.py           # Vector addition
 │   └── bench/harness.py             # Verification, MPS timing, Rich table & JSON export
-├── benchmarks/                      # attention.py, p1_ops.py, p2_quant.py, sweep.py, primitives.py, inspect_msl.py
+├── benchmarks/                      # attention.py, p1_ops.py, p2_quant.py, p2_5_int4.py, sweep.py, primitives.py, inspect_msl.py
 ├── docs/                            # architecture.md, adding-an-op.md, tilelang-metal4-notes.md, images/ (14 SVGs)
-└── tests/                           # 532 FP16/BF16/FP32 MPS tests across all operator families
+└── tests/                           # 832 FP16/BF16/FP32 MPS tests across all operator families
 ```
 
 ## Reproducing
 
 ```bash
-# Run the full 532-test verification suite on MPS
+# Run the full 832-test verification suite on MPS
 .venv/bin/python -m pytest
 
 # Benchmarks
 .venv/bin/python benchmarks/attention.py --mode all --dtype both --json results/attention.json
 .venv/bin/python benchmarks/p1_ops.py --suite all --dtypes fp16 bf16 --repeats 10 --json results/p1_ops.json
 .venv/bin/python benchmarks/p2_quant.py --suite all --repeats 10 --json results/p2_quant.json
+.venv/bin/python benchmarks/p2_5_int4.py --suite all --repeats 10 --json results/p2_5_int4.json
 .venv/bin/python benchmarks/sweep.py --json results/sweep.json
 .venv/bin/python benchmarks/primitives.py --suite all --json results/primitives.json
 

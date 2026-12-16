@@ -280,8 +280,8 @@ def draw_teaser(theme: str) -> str:
     s.text(
         px0,
         by + bh - 12,
-        "Also: Varlen 8-doc 5.14× · Fused RMSNorm 382 GB/s (10.19×) · 165/165 tests.",
-        10.0,
+        "Also: W8A8 89.8 TOPS · W4A8 84.8 TOPS · W4A16 decode 3.2× BF16 · 832/832 tests.",
+        9.8,
         c["mute"],
     )
     return s.finish(by + bh + 14)
@@ -778,34 +778,45 @@ def draw_fused_ops(theme: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Figure 7: Quantization Bandwidth & Metal 4 INT8/NVFP4/MXFP8 Linear
+# Figure 7: Quantization Bandwidth & Metal 4 INT8/INT4/NVFP4/MXFP8 Linear
 # ---------------------------------------------------------------------------
 
 # (label, ref_gbps or None, hari_gbps, badge)
 QUANT_QD_BF16 = [
     ("quant_int8_row", 51.0, 522.7, "10.3×"),
     ("quant_fp8", 128.0, 488.9, "3.82×"),
-    ("dequant_fp8", 195.5, 464.8, "2.38×"),
+    ("quant_int8_g128", None, 473.0, "M3"),
+    ("quant_int4_g128", 16.5, 466.6, "28.3×"),
+    ("dequant_int4_g128", 23.3, 425.3, "18.3×"),
     ("dequant_nvfp4", 32.6, 411.3, "12.6×"),
     ("dequant_mxfp8", None, 342.7, "MPS*"),
-    ("quant_mxfp8", None, 220.6, "MPS*"),
 ]
 
 # (label, ref_tf_or_none, bf16_tf_or_none, hari_tf, badge)
 QUANT_LIN_BF16 = [
-    ("int8 4K×12K×3K", 34.3, 62.6, 89.8, "2.62×"),
-    ("int8 4K×3K×3K", 27.1, 57.4, 76.2, "2.82×"),
-    ("int8+rmsmod 4K", 23.2, 57.4, 75.9, "3.28×"),
-    ("nvfp4 4K×12K×3K", 34.0, 62.6, 59.6, "1.75×"),
-    ("mxfp8 4K×12K×3K", None, 62.6, 58.1, "MPS*"),
-    ("int8 64×12K×3K", 5.0, 21.9, 32.5, "6.52×"),
+    ("int8 W8A8 4K", 34.3, 62.6, 89.8, "1.43×"),
+    ("w4a8_pc 512", None, 57.7, 84.8, "1.47×"),
+    ("int8+rmsmod 4K", 23.2, 57.4, 75.9, "1.32×"),
+    ("nvfp4 4K", 34.0, 62.6, 59.6, "1.75×"),
+    ("w4a16_pc 512", None, 57.7, 57.5, "1.00×"),
+    ("w4a8_pc 64", None, 23.8, 48.5, "2.03×"),
+    ("w8a16_pc 64", None, 23.8, 38.3, "1.61×"),
+]
+
+# Decode speedup vs native BF16 F.linear (12288x3072, BF16): (label, m1_spd, m16_spd, m1_ms)
+QUANT_DECODE_BF16 = [
+    ("w4a8_pc", 3.02, 3.36, "0.055 ms"),
+    ("w4a16_g128_asym", 3.20, 1.74, "0.052 ms"),
+    ("w4a16_g128_sym", 2.92, 1.80, "0.057 ms"),
+    ("w4a16_pc", 2.87, 2.48, "0.058 ms"),
+    ("w8a16_pc", 2.18, 1.57, "0.076 ms"),
 ]
 
 
 def draw_quant(theme: str) -> str:
     W = 920
-    H = 382
-    s = Svg(theme, "Hari Quantization (FP8, MXFP8, NVFP4, INT8 W8A8) Bandwidth & Throughput on Apple M5 Max", W)
+    H = 540
+    s = Svg(theme, "Hari Quantization (FP8, MXFP8, NVFP4, INT8, INT4 W4A16/W4A8/W8A16) on Apple M5 Max", W)
     c = s.c
 
     panel(
@@ -814,7 +825,7 @@ def draw_quant(theme: str) -> str:
         14,
         W - 32,
         H - 28,
-        "Quantization — Metal 3 Quant/Dequant (M1–M5) & Metal 4 MPP Linear (M5+)",
+        "Quantization & Native INT4 / INT8 Linear — Metal 3 (M1–M5) & Metal 4 MPP (M5+)",
         "m",
         "Apple M5 Max · BF16 · zero-recompile",
     )
@@ -826,54 +837,98 @@ def draw_quant(theme: str) -> str:
             ("Hari (Metal 3 / Metal 4)", "b"),
             ("PyTorch BF16 F.linear", "m"),
             ("PyTorch MPS (Eager)", "a"),
+            ("Decode M=1", "r"),
+            ("Decode M=16", "w"),
         ],
     )
 
     y_top = 86
-    dy = 37
+    dy = 33
     y_bot = y_top + len(QUANT_QD_BF16) * dy
 
-    # Left: Quant / Dequant Bandwidth (GB/s)
-    lx0, lx1 = 152.0, 404.0
-    s.text(lx0, y_top - 6, "Quant / Dequant Bandwidth (4096×3072)", 10.8, c["fg"], bold=True)
+    # Top-Left: Quant / Dequant Bandwidth (GB/s)
+    lx0, lx1 = 158.0, 404.0
+    s.text(lx0, y_top - 6, "Quant / Dequant Bandwidth", 10.8, c["fg"], bold=True)
     kl = axis_x(s, lx0, lx1, y_bot, y_top + 2, 600.0, 150.0, "GB/s")
 
     for idx, (lbl, ref_bw, hari_bw, badge) in enumerate(QUANT_QD_BF16):
-        cy = y_top + 19 + idx * dy
+        cy = y_top + 17 + idx * dy
         if idx % 2 == 1:
-            s.rect(28, cy - 18, 424, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
-        s.text(lx0 - 8, cy + 3, lbl, 10.3, c["fg"], bold=True, mono=True, anchor="end")
-        s.rect(lx0, cy - 12, hari_bw * kl, 12, c["b"][1], c["b"][0], rx=2, sw=1.0)
+            s.rect(28, cy - 16, 424, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(lx0 - 8, cy + 3, lbl, 10.0, c["fg"], bold=True, mono=True, anchor="end")
+        s.rect(lx0, cy - 11, hari_bw * kl, 11, c["b"][1], c["b"][0], rx=2, sw=1.0)
         if ref_bw is not None:
-            s.rect(lx0, cy + 2, ref_bw * kl, 8, c["a"][1], c["a"][0], rx=2, sw=0.9)
+            s.rect(lx0, cy + 2, ref_bw * kl, 7, c["a"][1], c["a"][0], rx=1.8, sw=0.9)
         b_clr = "r" if badge.endswith("×") else "w"
-        s.text(448, cy + 2, badge, 10.0, c[b_clr][0], bold=True, mono=True, anchor="end")
-        s.text(lx0 + hari_bw * kl + 4, cy - 3, f"{hari_bw:.0f}", 9.0, c["b"][0], bold=True, mono=True)
+        s.text(448, cy + 2, badge, 9.8, c[b_clr][0], bold=True, mono=True, anchor="end")
+        s.text(lx0 + hari_bw * kl + 4, cy - 2, f"{hari_bw:.0f}", 8.8, c["b"][0], bold=True, mono=True)
 
-    # Right: Quantized Linear Throughput (TOPS / TFLOPS)
+    # Top-Right: Quantized Linear Throughput (TOPS / TFLOPS)
     rx0, rx1 = 588.0, 842.0
-    s.text(rx0, y_top - 6, "Quantized Linear Throughput (M×N×K)", 10.8, c["fg"], bold=True)
+    s.text(rx0, y_top - 6, "Quantized Linear Throughput (12K×3K)", 10.8, c["fg"], bold=True)
     kr = axis_x(s, rx0, rx1, y_bot, y_top + 2, 100.0, 25.0, "TOPS / TFLOPS")
 
     for idx, (lbl, ref_tf, bf_tf, hari_tf, badge) in enumerate(QUANT_LIN_BF16):
-        cy = y_top + 19 + idx * dy
+        cy = y_top + 17 + idx * dy
         if idx % 2 == 1:
-            s.rect(466, cy - 18, 426, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
-        s.text(rx0 - 8, cy + 3, lbl, 10.3, c["fg"], bold=True, mono=True, anchor="end")
-        s.rect(rx0, cy - 14, hari_tf * kr, 11, c["b"][1], c["b"][0], rx=2, sw=1.0)
+            s.rect(466, cy - 16, 426, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(rx0 - 8, cy + 3, lbl, 10.0, c["fg"], bold=True, mono=True, anchor="end")
+        s.rect(rx0, cy - 12, hari_tf * kr, 10, c["b"][1], c["b"][0], rx=2, sw=1.0)
         if bf_tf is not None:
-            s.rect(rx0, cy - 2, bf_tf * kr, 7, c["m"][1], c["m"][0], rx=1.5, sw=0.8)
+            s.rect(rx0, cy - 1, bf_tf * kr, 6.5, c["m"][1], c["m"][0], rx=1.5, sw=0.8)
         if ref_tf is not None:
-            s.rect(rx0, cy + 6, ref_tf * kr, 7, c["a"][1], c["a"][0], rx=1.5, sw=0.8)
-        b_clr = "r" if badge.endswith("×") else "w"
-        s.text(888, cy + 2, badge, 10.0, c[b_clr][0], bold=True, mono=True, anchor="end")
-        s.text(rx0 + hari_tf * kr + 4, cy - 5, f"{hari_tf:.1f}", 9.0, c["b"][0], bold=True, mono=True)
+            s.rect(rx0, cy + 6.5, ref_tf * kr, 6, c["a"][1], c["a"][0], rx=1.5, sw=0.8)
+        b_clr = "r" if float(badge[:-1]) >= 1.2 else "w"
+        s.text(888, cy + 2, badge, 9.8, c[b_clr][0], bold=True, mono=True, anchor="end")
+        s.text(rx0 + hari_tf * kr + 4, cy - 4, f"{hari_tf:.1f}", 8.8, c["b"][0], bold=True, mono=True)
+
+    # Bottom Strip: Small-Batch Decode Speedup vs Native BF16 F.linear (M=1 & M=16)
+    dy_top = y_bot + 44
+    s.rule(28, dy_top - 12, W - 28, dy_top - 12, sw=0.8, colour=c["line"])
+    s.text(
+        30,
+        dy_top + 4,
+        "Decode Speedup vs Native BF16 F.linear (12288×3072 · 0.166 ms @ M=1, 0.184 ms @ M=16)",
+        10.8,
+        c["fg"],
+        bold=True,
+    )
+    card_y = dy_top + 16
+    card_h = 112
+    gap = 10
+    card_w = (W - 60 - gap * (len(QUANT_DECODE_BF16) - 1)) / len(QUANT_DECODE_BF16)
+    max_sp = 3.6
+    bar_max_h = 48.0
+    bar_base_y = card_y + 78
+
+    for idx, (lbl, sp1, sp16, m1_ms) in enumerate(QUANT_DECODE_BF16):
+        cx = 30 + idx * (card_w + gap)
+        s.rect(cx, card_y, card_w, card_h, c["bg"], c["line"], rx=5, sw=0.9, layer=0)
+        s.text(cx + card_w / 2, card_y + 15, lbl, 9.8, c["fg"], bold=True, mono=True, anchor="middle")
+
+        # 1.0x reference line
+        ref_y = bar_base_y - (1.0 / max_sp) * bar_max_h
+        s.rule(cx + 12, ref_y, cx + card_w - 12, ref_y, sw=0.8, dash="3 2", colour=c["m"][0], layer=1)
+
+        # Two vertical bars: M=1 (green) and M=16 (blue)
+        bw = 34.0
+        x1 = cx + card_w / 2 - bw - 6
+        x2 = cx + card_w / 2 + 6
+        h1 = (sp1 / max_sp) * bar_max_h
+        h2 = (sp16 / max_sp) * bar_max_h
+        s.rect(x1, bar_base_y - h1, bw, h1, c["r"][1], c["r"][0], rx=2.5, sw=1.0)
+        s.rect(x2, bar_base_y - h2, bw, h2, c["w"][1], c["w"][0], rx=2.5, sw=1.0)
+        s.text(x1 + bw / 2, bar_base_y - h1 - 4, f"{sp1:.2f}×", 9.0, c["r"][0], bold=True, mono=True, anchor="middle")
+        s.text(x2 + bw / 2, bar_base_y - h2 - 4, f"{sp16:.2f}×", 9.0, c["w"][0], bold=True, mono=True, anchor="middle")
+        s.text(x1 + bw / 2, bar_base_y + 12, "M=1", 8.5, c["mute"], mono=True, anchor="middle")
+        s.text(x2 + bw / 2, bar_base_y + 12, "M=16", 8.5, c["mute"], mono=True, anchor="middle")
+        s.text(cx + card_w / 2, card_y + card_h - 7, f"M=1: {m1_ms}", 8.8, c["mute"], mono=True, anchor="middle")
 
     s.text(
         30,
         H - 22,
-        "*MXFP8 (e8m0fnu) & FP8 E5M2 run natively via zero-copy uint8 views where PyTorch MPS eager fails. INT8 W8A8 hits 89.8 TOPS (1.43× native BF16 F.linear).",
-        10.0,
+        "*MXFP8 (e8m0fnu) & FP8 E5M2 run natively via zero-copy uint8 views where PyTorch MPS eager fails. Badges on top-right show ratio vs BF16 F.linear (nvfp4 vs eager).",
+        9.6,
         c["mute"],
     )
     return s.finish(H)
