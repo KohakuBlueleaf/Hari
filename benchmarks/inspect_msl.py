@@ -10,15 +10,19 @@ from hari.ops import (
     build_vector_add_kernel,
     compile_adaln_kernel,
     compile_attention_kernel,
+    compile_decode_split_kernel,
     compile_dequantize_fp8_kernel,
     compile_dequantize_int4_kernel,
     compile_dequantize_mxfp8_kernel,
     compile_dequantize_nvfp4_kernel,
     compile_group_norm_silu_pad3d_kernel,
     compile_group_norm_stats3d_kernel,
+    compile_int8_attention_kernel,
     compile_int8_mpp_matmul_kernel,
     compile_layernorm_kernel,
+    compile_metal3_attention_kernel,
     compile_mxfp8_mpp_gemm_kernel,
+    compile_na3d_smem_kernel,
     compile_nvfp4_mpp_gemm_kernel,
     compile_quantize_fp8_kernel,
     compile_quantize_int4_groupwise_kernel,
@@ -29,6 +33,8 @@ from hari.ops import (
     compile_rms_rope_kernel,
     compile_rmsnorm_kernel,
     compile_rope_kernel,
+    compile_sparse_mpp_attention_kernel,
+    compile_tree_merge_kernel,
     compile_w4a16_gemv_kernel,
     compile_w4a16_mpp_kernel,
     compile_w4a8_mpp_kernel,
@@ -76,6 +82,12 @@ def main() -> None:
             "attn_engine_a",
             "attn_engine_b",
             "attn_engine_b_masked",
+            "attn_m3",
+            "attn_decode",
+            "attn_tree_merge",
+            "attn_int8",
+            "attn_na3d",
+            "attn_sparse",
         ],
     )
     parser.add_argument("--dtype", choices=["float16", "bfloat16", "float32"], default="bfloat16")
@@ -160,6 +172,23 @@ def main() -> None:
         print(f"=== {args.kernel} ({attn_dt}, dv_chunk={dv_chunk}) ===")
         print(k.get_kernel_source(kernel_only=not args.full))
         return
+    elif args.kernel == "attn_m3":
+        attn_dt = "float16" if args.dtype == "float32" else args.dtype
+        k, _ = compile_metal3_attention_kernel(128, 128, dtype=attn_dt, has_key_mask=False)
+    elif args.kernel == "attn_decode":
+        attn_dt = "float16" if args.dtype == "float32" else args.dtype
+        k = compile_decode_split_kernel(128, 128, dtype=attn_dt, q_per_tg=4, warps=4)
+    elif args.kernel == "attn_tree_merge":
+        k = compile_tree_merge_kernel(args.dtype, return_lse=True)
+    elif args.kernel == "attn_int8":
+        attn_dt = "float16" if args.dtype == "float32" else args.dtype
+        k, _ = compile_int8_attention_kernel(128, 128, out_dtype=attn_dt, pv_quant="int8", masked=False)
+    elif args.kernel == "attn_na3d":
+        attn_dt = "float16" if args.dtype == "float32" else args.dtype
+        k = compile_na3d_smem_kernel(64, dtype=attn_dt)
+    elif args.kernel == "attn_sparse":
+        attn_dt = "float16" if args.dtype == "float32" else args.dtype
+        k, _ = compile_sparse_mpp_attention_kernel(128, 128, dtype=attn_dt, has_pooled_tail=True)
     else:
         attn_dt = "float16" if args.dtype == "float32" else args.dtype
         k, dv_chunk = compile_attention_kernel(128, 128, dtype=attn_dt, has_tail=True)
