@@ -681,12 +681,12 @@ def draw_primitives(theme: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Figure 6: P1 Metal 3 DiT & Video-VAE Ops (Bandwidth & Speedup, BF16)
+# Figure 6: Fused Norm, GroupNorm3D & RoPE (Metal 3, M1–M5, BF16)
 # ---------------------------------------------------------------------------
 
 # Verified Apple M5 Max BF16 results (benchmarks/p1_ops.py --repeats 10)
 # (label, ref_gbps, hari_gbps, speedup, hari_ms)
-P1_OPS_BF16 = [
+FUSED_OPS_BF16 = [
     ("rms_adaln (3072)", 27.8, 512.5, 18.43, 0.098),
     ("gn_stats3d (256c)", 36.7, 362.0, 9.87, 0.052),
     ("rms_rope_ (QKV)", 34.7, 336.2, 9.69, 0.312),
@@ -700,10 +700,10 @@ P1_OPS_BF16 = [
 ]
 
 
-def draw_p1_ops(theme: str) -> str:
+def draw_fused_ops(theme: str) -> str:
     W = 920
     H = 468
-    s = Svg(theme, "Hari P1 Metal 3 DiT & Video-VAE Bandwidth and Speedup on Apple M5 Max (BF16)", W)
+    s = Svg(theme, "Hari Metal 3 Fused Norm, GroupNorm3D & RoPE Bandwidth and Speedup on Apple M5 Max (BF16)", W)
     c = s.c
 
     panel(
@@ -712,7 +712,7 @@ def draw_p1_ops(theme: str) -> str:
         14,
         W - 32,
         H - 28,
-        "P1 Metal 3 Memory-Bound DiT & Video-VAE Kernels (BF16 · M1–M5 Portable)",
+        "Fused Norm, GroupNorm3D & RoPE — Metal 3 (M1–M5 Portable, BF16)",
         "b",
         "Apple M5 Max · zero-recompile · repeats=10",
     )
@@ -722,7 +722,7 @@ def draw_p1_ops(theme: str) -> str:
         56,
         [
             ("Hari Metal 3 (BF16)", "b"),
-            ("PyTorch MPS / ck-eager", "a"),
+            ("PyTorch MPS (Eager)", "a"),
             ("Speedup vs Baseline", "r"),
             ("M5 Max Peak 614 GB/s", "y"),
         ],
@@ -730,7 +730,7 @@ def draw_p1_ops(theme: str) -> str:
 
     y_top = 86
     dy = 31
-    y_bot = y_top + len(P1_OPS_BF16) * dy
+    y_bot = y_top + len(FUSED_OPS_BF16) * dy
 
     # Left axis: Effective DRAM Bandwidth (GB/s)
     bx0, bx1 = 192.0, 558.0
@@ -749,7 +749,7 @@ def draw_p1_ops(theme: str) -> str:
     s.text(892, y_top - 6, "Median", 10.5, c["mute"], anchor="end")
     ks = axis_x(s, sx0, sx1, y_bot, y_top + 2, sp_max, 5.0, "× speedup")
 
-    for idx, (label, ref_bw, hari_bw, spd, ms) in enumerate(P1_OPS_BF16):
+    for idx, (label, ref_bw, hari_bw, spd, ms) in enumerate(FUSED_OPS_BF16):
         cy = y_top + 16 + idx * dy
         if idx % 2 == 1:
             s.rect(28, cy - 15, W - 56, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
@@ -770,7 +770,7 @@ def draw_p1_ops(theme: str) -> str:
     s.text(
         30,
         H - 22,
-        "Fused AdaLN / RMS-AdaLN sustain 488–513 GB/s (80–84% of 614 GB/s DRAM peak). Standalone rmsnorm hits 514–533 GB/s (0.92–0.99× native F.rms_norm).",
+        "Fused AdaLN / RMS-AdaLN sustain 488–513 GB/s (80–84% of 614 GB/s DRAM peak). Standalone rmsnorm hits 514–533 GB/s (0.92–0.99× F.rms_norm).",
         10.2,
         c["mute"],
     )
@@ -778,11 +778,11 @@ def draw_p1_ops(theme: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Figure 7: P2 Quantization Bandwidth & Metal 4 INT8/NVFP4/MXFP8 Linear
+# Figure 7: Quantization Bandwidth & Metal 4 INT8/NVFP4/MXFP8 Linear
 # ---------------------------------------------------------------------------
 
 # (label, ref_gbps or None, hari_gbps, badge)
-P2_QD_BF16 = [
+QUANT_QD_BF16 = [
     ("quant_int8_row", 51.0, 522.7, "10.3×"),
     ("quant_fp8", 128.0, 488.9, "3.82×"),
     ("dequant_fp8", 195.5, 464.8, "2.38×"),
@@ -792,7 +792,7 @@ P2_QD_BF16 = [
 ]
 
 # (label, ref_tf_or_none, bf16_tf_or_none, hari_tf, badge)
-P2_LIN_BF16 = [
+QUANT_LIN_BF16 = [
     ("int8 4K×12K×3K", 34.3, 62.6, 89.8, "2.62×"),
     ("int8 4K×3K×3K", 27.1, 57.4, 76.2, "2.82×"),
     ("int8+rmsmod 4K", 23.2, 57.4, 75.9, "3.28×"),
@@ -802,10 +802,10 @@ P2_LIN_BF16 = [
 ]
 
 
-def draw_p2_quant(theme: str) -> str:
+def draw_quant(theme: str) -> str:
     W = 920
     H = 382
-    s = Svg(theme, "Hari P2 Quantization (FP8, MXFP8, NVFP4, INT8 W8A8) Bandwidth & Throughput on Apple M5 Max", W)
+    s = Svg(theme, "Hari Quantization (FP8, MXFP8, NVFP4, INT8 W8A8) Bandwidth & Throughput on Apple M5 Max", W)
     c = s.c
 
     panel(
@@ -814,7 +814,7 @@ def draw_p2_quant(theme: str) -> str:
         14,
         W - 32,
         H - 28,
-        "P2 Quantization — Metal 3 Quant/Dequant (M1–M5) & Metal 4 MPP Linear (M5+)",
+        "Quantization — Metal 3 Quant/Dequant (M1–M5) & Metal 4 MPP Linear (M5+)",
         "m",
         "Apple M5 Max · BF16 · zero-recompile",
     )
@@ -825,20 +825,20 @@ def draw_p2_quant(theme: str) -> str:
         [
             ("Hari (Metal 3 / Metal 4)", "b"),
             ("PyTorch BF16 F.linear", "m"),
-            ("ck-eager MPS", "a"),
+            ("PyTorch MPS (Eager)", "a"),
         ],
     )
 
     y_top = 86
     dy = 37
-    y_bot = y_top + len(P2_QD_BF16) * dy
+    y_bot = y_top + len(QUANT_QD_BF16) * dy
 
     # Left: Quant / Dequant Bandwidth (GB/s)
     lx0, lx1 = 152.0, 404.0
     s.text(lx0, y_top - 6, "Quant / Dequant Bandwidth (4096×3072)", 10.8, c["fg"], bold=True)
     kl = axis_x(s, lx0, lx1, y_bot, y_top + 2, 600.0, 150.0, "GB/s")
 
-    for idx, (lbl, ref_bw, hari_bw, badge) in enumerate(P2_QD_BF16):
+    for idx, (lbl, ref_bw, hari_bw, badge) in enumerate(QUANT_QD_BF16):
         cy = y_top + 19 + idx * dy
         if idx % 2 == 1:
             s.rect(28, cy - 18, 424, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
@@ -852,10 +852,10 @@ def draw_p2_quant(theme: str) -> str:
 
     # Right: Quantized Linear Throughput (TOPS / TFLOPS)
     rx0, rx1 = 588.0, 842.0
-    s.text(rx0, y_top - 6, "Quantized Linear Throughput (Flux DiT)", 10.8, c["fg"], bold=True)
+    s.text(rx0, y_top - 6, "Quantized Linear Throughput (M×N×K)", 10.8, c["fg"], bold=True)
     kr = axis_x(s, rx0, rx1, y_bot, y_top + 2, 100.0, 25.0, "TOPS / TFLOPS")
 
-    for idx, (lbl, ref_tf, bf_tf, hari_tf, badge) in enumerate(P2_LIN_BF16):
+    for idx, (lbl, ref_tf, bf_tf, hari_tf, badge) in enumerate(QUANT_LIN_BF16):
         cy = y_top + 19 + idx * dy
         if idx % 2 == 1:
             s.rect(466, cy - 18, 426, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
@@ -887,8 +887,8 @@ def main() -> None:
         "seqlen": draw_seqlen,
         "headdim": draw_headdim,
         "primitives": draw_primitives,
-        "p1-ops": draw_p1_ops,
-        "p2-quant": draw_p2_quant,
+        "fused-ops": draw_fused_ops,
+        "quant": draw_quant,
     }
     paths = write_figures(figures, out)
     print(f"Generated {len(paths)} SVGs in {paths[0].parent}")

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="468" viewBox="0 0 920 468" role="img">
-<title>Hari P1 Metal 3 DiT &amp; Video-VAE Bandwidth and Speedup on Apple M5 Max (BF16)</title>
+<title>Hari Metal 3 Fused Norm, GroupNorm3D &amp; RoPE Bandwidth and Speedup on Apple M5 Max (BF16)</title>
 <defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b7c83"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf3989"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker></defs>
 <rect width="920" height="468" rx="8" fill="#ffffff"/>
 <rect x="16.0" y="14.0" width="888.0" height="440.0" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.1"/>
@@ -18,16 +18,16 @@
 <rect x="28.0" y="242.0" width="864.0" height="31.0" rx="3" fill="#eaeef2" stroke="none" stroke-width="0" fill-opacity="0.45"/>
 <rect x="28.0" y="304.0" width="864.0" height="31.0" rx="3" fill="#eaeef2" stroke="none" stroke-width="0" fill-opacity="0.45"/>
 <rect x="28.0" y="366.0" width="864.0" height="31.0" rx="3" fill="#eaeef2" stroke="none" stroke-width="0" fill-opacity="0.45"/>
-<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1b7c83" text-anchor="start" xml:space="preserve">P1 Metal 3 Memory-Bound DiT &amp; Video-VAE Kernels (BF16 · M1–M5 Portable)</text>
+<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1b7c83" text-anchor="start" xml:space="preserve">Fused Norm, GroupNorm3D &amp; RoPE — Metal 3 (M1–M5 Portable, BF16)</text>
 <text x="890.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e" text-anchor="end" xml:space="preserve">Apple M5 Max · zero-recompile · repeats=10</text>
 <rect x="30.0" y="46.0" width="12.0" height="12.0" rx="2" fill="#a6e0e3" stroke="#1b7c83" stroke-width="1"/>
 <text x="47.0" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">Hari Metal 3 (BF16)</text>
 <rect x="178.2" y="46.0" width="12.0" height="12.0" rx="2" fill="#ffc999" stroke="#bc4c00" stroke-width="1"/>
-<text x="195.2" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">PyTorch MPS / ck-eager</text>
-<rect x="345.3" y="46.0" width="12.0" height="12.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="1"/>
-<text x="362.3" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">Speedup vs Baseline</text>
-<rect x="493.5" y="46.0" width="12.0" height="12.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="1"/>
-<text x="510.5" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">M5 Max Peak 614 GB/s</text>
+<text x="195.2" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">PyTorch MPS (Eager)</text>
+<rect x="326.4" y="46.0" width="12.0" height="12.0" rx="2" fill="#a6e3b5" stroke="#1a7f37" stroke-width="1"/>
+<text x="343.4" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">Speedup vs Baseline</text>
+<rect x="474.5" y="46.0" width="12.0" height="12.0" rx="2" fill="#ffe27a" stroke="#9a6700" stroke-width="1"/>
+<text x="491.5" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">M5 Max Peak 614 GB/s</text>
 <text x="192.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Effective Memory Bandwidth</text>
 <text x="192.0" y="410.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">0</text>
 <text x="276.5" y="410.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">150</text>
@@ -115,6 +115,6 @@
 <rect x="594.0" y="374.0" width="11.1" height="14.0" rx="2.5" fill="#a5d4ff" stroke="#0969da" stroke-width="1.0"/>
 <text x="838.0" y="384.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.5" font-weight="600" fill="#0969da" text-anchor="end" xml:space="preserve">1.23×</text>
 <text x="892.0" y="384.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" fill="#59636e" text-anchor="end" xml:space="preserve">0.10 ms</text>
-<text x="30.0" y="446.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" fill="#59636e" text-anchor="start" xml:space="preserve">Fused AdaLN / RMS-AdaLN sustain 488–513 GB/s (80–84% of 614 GB/s DRAM peak). Standalone rmsnorm hits 514–533 GB/s (0.92–0.99× native F.rms_norm).</text>
+<text x="30.0" y="446.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" fill="#59636e" text-anchor="start" xml:space="preserve">Fused AdaLN / RMS-AdaLN sustain 488–513 GB/s (80–84% of 614 GB/s DRAM peak). Standalone rmsnorm hits 514–533 GB/s (0.92–0.99× F.rms_norm).</text>
 <text x="534.7" y="99.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="600" fill="#9a6700" text-anchor="end" xml:space="preserve">614</text>
 </svg>

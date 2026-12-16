@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="382" viewBox="0 0 920 382" role="img">
-<title>Hari P2 Quantization (FP8, MXFP8, NVFP4, INT8 W8A8) Bandwidth &amp; Throughput on Apple M5 Max</title>
+<title>Hari Quantization (FP8, MXFP8, NVFP4, INT8 W8A8) Bandwidth &amp; Throughput on Apple M5 Max</title>
 <defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b7c83"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf3989"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#656d76"/></marker></defs>
 <rect width="920" height="382" rx="8" fill="#ffffff"/>
 <rect x="16.0" y="14.0" width="888.0" height="354.0" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.1"/>
@@ -19,14 +19,14 @@
 <rect x="466.0" y="124.0" width="426.0" height="37.0" rx="3" fill="#eaeef2" stroke="none" stroke-width="0" fill-opacity="0.45"/>
 <rect x="466.0" y="198.0" width="426.0" height="37.0" rx="3" fill="#eaeef2" stroke="none" stroke-width="0" fill-opacity="0.45"/>
 <rect x="466.0" y="272.0" width="426.0" height="37.0" rx="3" fill="#eaeef2" stroke="none" stroke-width="0" fill-opacity="0.45"/>
-<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#8250df" text-anchor="start" xml:space="preserve">P2 Quantization — Metal 3 Quant/Dequant (M1–M5) &amp; Metal 4 MPP Linear (M5+)</text>
+<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#8250df" text-anchor="start" xml:space="preserve">Quantization — Metal 3 Quant/Dequant (M1–M5) &amp; Metal 4 MPP Linear (M5+)</text>
 <text x="890.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#59636e" text-anchor="end" xml:space="preserve">Apple M5 Max · BF16 · zero-recompile</text>
 <rect x="30.0" y="46.0" width="12.0" height="12.0" rx="2" fill="#a6e0e3" stroke="#1b7c83" stroke-width="1"/>
 <text x="47.0" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">Hari (Metal 3 / Metal 4)</text>
 <rect x="209.8" y="46.0" width="12.0" height="12.0" rx="2" fill="#d8c5fb" stroke="#8250df" stroke-width="1"/>
 <text x="226.8" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">PyTorch BF16 F.linear</text>
 <rect x="370.6" y="46.0" width="12.0" height="12.0" rx="2" fill="#ffc999" stroke="#bc4c00" stroke-width="1"/>
-<text x="387.6" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">ck-eager MPS</text>
+<text x="387.6" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" xml:space="preserve">PyTorch MPS (Eager)</text>
 <text x="152.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Quant / Dequant Bandwidth (4096×3072)</text>
 <text x="152.0" y="322.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">0</text>
 <text x="215.0" y="322.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">150</text>
@@ -62,7 +62,7 @@
 <rect x="152.0" y="278.0" width="92.7" height="12.0" rx="2" fill="#a6e0e3" stroke="#1b7c83" stroke-width="1.0"/>
 <text x="448.0" y="292.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10.0" font-weight="600" fill="#0969da" text-anchor="end" xml:space="preserve">MPS*</text>
 <text x="248.7" y="287.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" font-weight="600" fill="#1b7c83" text-anchor="start" xml:space="preserve">221</text>
-<text x="588.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Quantized Linear Throughput (Flux DiT)</text>
+<text x="588.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#1f2328" text-anchor="start" xml:space="preserve">Quantized Linear Throughput (M×N×K)</text>
 <text x="588.0" y="322.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">0</text>
 <text x="651.5" y="322.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">25</text>
 <text x="715.0" y="322.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#59636e" text-anchor="middle" xml:space="preserve">50</text>
