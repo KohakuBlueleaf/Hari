@@ -1,4 +1,4 @@
-"""Quantization, dequantization, and fused quantized linear operators (FP8, MXFP8, NVFP4, INT8)."""
+"""Quantization, dequantization, and fused quantized linear operators (FP8, MXFP8, NVFP4, INT8, INT4)."""
 
 from .fp8 import (
     compile_dequantize_fp8_kernel,
@@ -12,6 +12,19 @@ from .fp8 import (
     quantize_per_tensor_fp8,
     scaled_mm_fp8,
     scaled_mm_mxfp8,
+)
+from .int4 import (
+    compile_dequantize_int4_kernel,
+    compile_quantize_int4_groupwise_kernel,
+    compile_quantize_int4_rowwise_kernel,
+    compile_w4a16_gemv_kernel,
+    compile_w4a16_mpp_kernel,
+    compile_w4a8_mpp_kernel,
+    dequantize_int4,
+    int4_linear,
+    quantize_int4,
+    w4a16_linear,
+    w4a8_linear,
 )
 from .int8 import (
     compile_dequantize_int8_kernel,
@@ -33,6 +46,15 @@ from .nvfp4 import (
     dequantize_nvfp4,
     quantize_nvfp4,
     scaled_mm_nvfp4,
+)
+from .w8a16 import (
+    compile_dequantize_int8_groupwise_kernel,
+    compile_quantize_int8_groupwise_kernel,
+    compile_w8a16_gemv_kernel,
+    compile_w8a16_mpp_kernel,
+    dequantize_int8_groupwise,
+    quantize_int8_groupwise,
+    w8a16_linear,
 )
 
 __all__ = [
@@ -67,4 +89,24 @@ __all__ = [
     "int8_linear",
     "int8_linear_modulated",
     "int8_linear_rms_modulated",
+    # INT8 Groupwise & W8A16 Linear
+    "compile_quantize_int8_groupwise_kernel",
+    "compile_dequantize_int8_groupwise_kernel",
+    "compile_w8a16_gemv_kernel",
+    "compile_w8a16_mpp_kernel",
+    "quantize_int8_groupwise",
+    "dequantize_int8_groupwise",
+    "w8a16_linear",
+    # INT4 / UINT4 & W4A16 / W4A8 Linear
+    "compile_quantize_int4_groupwise_kernel",
+    "compile_quantize_int4_rowwise_kernel",
+    "compile_dequantize_int4_kernel",
+    "compile_w4a16_gemv_kernel",
+    "compile_w4a16_mpp_kernel",
+    "compile_w4a8_mpp_kernel",
+    "quantize_int4",
+    "dequantize_int4",
+    "w4a16_linear",
+    "int4_linear",
+    "w4a8_linear",
 ]

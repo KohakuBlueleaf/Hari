@@ -11,6 +11,7 @@ from hari.ops import (
     compile_adaln_kernel,
     compile_attention_kernel,
     compile_dequantize_fp8_kernel,
+    compile_dequantize_int4_kernel,
     compile_dequantize_mxfp8_kernel,
     compile_dequantize_nvfp4_kernel,
     compile_group_norm_silu_pad3d_kernel,
@@ -20,6 +21,7 @@ from hari.ops import (
     compile_mxfp8_mpp_gemm_kernel,
     compile_nvfp4_mpp_gemm_kernel,
     compile_quantize_fp8_kernel,
+    compile_quantize_int4_groupwise_kernel,
     compile_quantize_int8_rowwise_kernel,
     compile_quantize_mxfp8_kernel,
     compile_quantize_nvfp4_kernel,
@@ -27,6 +29,11 @@ from hari.ops import (
     compile_rms_rope_kernel,
     compile_rmsnorm_kernel,
     compile_rope_kernel,
+    compile_w4a16_gemv_kernel,
+    compile_w4a16_mpp_kernel,
+    compile_w4a8_mpp_kernel,
+    compile_w8a16_gemv_kernel,
+    compile_w8a16_mpp_kernel,
 )
 
 
@@ -56,6 +63,13 @@ def main() -> None:
             "int8_linear_m4",
             "mxfp8_gemm_m4",
             "nvfp4_gemm_m4",
+            "q_int4_g128",
+            "dq_int4",
+            "w4a16_gemv",
+            "w4a16_m4",
+            "w4a8_m4",
+            "w8a16_gemv",
+            "w8a16_m4",
             "softmax",
             "gemm_m4",
             "gemm_m3",
@@ -110,6 +124,24 @@ def main() -> None:
         k = compile_mxfp8_mpp_gemm_kernel(args.dtype, has_bias=True, per_tensor=False)
     elif args.kernel == "nvfp4_gemm_m4":
         k = compile_nvfp4_mpp_gemm_kernel(args.dtype, has_bias=True, hi_first=True)
+    elif args.kernel == "q_int4_g128":
+        k = compile_quantize_int4_groupwise_kernel(args.dtype, group_size=128, symmetric=True)
+    elif args.kernel == "dq_int4":
+        k = compile_dequantize_int4_kernel(args.dtype, asymmetric=False, vectorized=True)
+    elif args.kernel == "w4a16_gemv":
+        dt = "bfloat16" if args.dtype == "float32" else args.dtype
+        k = compile_w4a16_gemv_kernel(dt, dt, m_batch=1, asymmetric=False, has_bias=True)
+    elif args.kernel == "w4a16_m4":
+        dt = "bfloat16" if args.dtype == "float32" else args.dtype
+        k = compile_w4a16_mpp_kernel(dt, dt, group_size=128, asymmetric=False, bm=64, bn=64, has_bias=True)
+    elif args.kernel == "w4a8_m4":
+        k = compile_w4a8_mpp_kernel(args.dtype, group_size=None, bm=64, bn=64, has_bias=True)
+    elif args.kernel == "w8a16_gemv":
+        dt = "bfloat16" if args.dtype == "float32" else args.dtype
+        k = compile_w8a16_gemv_kernel(dt, dt, m_batch=1, has_bias=True)
+    elif args.kernel == "w8a16_m4":
+        dt = "bfloat16" if args.dtype == "float32" else args.dtype
+        k = compile_w8a16_mpp_kernel(dt, dt, group_size=None, bm=64, bn=64, has_bias=True)
     elif args.kernel == "softmax":
         k = build_softmax_kernel(1024, 4096, dtype="float16")
     elif args.kernel == "gemm_m4":
