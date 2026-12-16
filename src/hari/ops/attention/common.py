@@ -1,6 +1,5 @@
 """Shared constants, Metal helper macros, and window-size normalization for FlashAttention."""
 
-from __future__ import annotations
 
 from functools import lru_cache
 

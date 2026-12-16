@@ -1,6 +1,5 @@
 """Repository-local shader cache isolation for Hari."""
 
-from __future__ import annotations
 
 import os
 from pathlib import Path

@@ -1,6 +1,5 @@
 """Engine B: Metal 4 native Hybrid MPP FlashAttention (BM=64, BN=64, 4 warps, 8 KB P_smem)."""
 
-from __future__ import annotations
 
 from hari.runtime import MetalDynamicKernel
 from .common import _BM, _BN, _LOG2E, _MASK_VAL, _M_INIT, _THREADS

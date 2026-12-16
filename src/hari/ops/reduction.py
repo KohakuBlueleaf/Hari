@@ -1,6 +1,5 @@
 """Row-wise reduction operators for Apple Metal (Softmax, extensible to TopK / ArgMax)."""
 
-# NOTE: Do NOT add `from __future__ import annotations` in TileLang kernel modules.
 
 from functools import lru_cache
 

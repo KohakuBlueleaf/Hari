@@ -1,6 +1,5 @@
 """Correctness tests for TileLang Metal GEMM kernels (Metal 4 cooperative tensor & Metal 3 simdgroup)."""
 
-from __future__ import annotations
 
 import pytest
 import torch

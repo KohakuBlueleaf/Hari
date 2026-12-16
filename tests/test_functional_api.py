@@ -1,6 +1,5 @@
 """Tests for Hari's top-level PyTorch-style functional operator APIs."""
 
-from __future__ import annotations
 
 import torch
 import torch.nn.functional as F

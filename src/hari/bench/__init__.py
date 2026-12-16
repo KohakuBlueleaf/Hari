@@ -1,6 +1,5 @@
 """Verification and MPS benchmarking utilities for Hari."""
 
-from __future__ import annotations
 
 from .harness import (
     BenchMetrics,

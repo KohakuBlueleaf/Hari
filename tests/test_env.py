@@ -1,6 +1,5 @@
 """Environment sanity checks for TileLang on Apple Silicon / M5 Max."""
 
-from __future__ import annotations
 
 from hari.runtime import get_system_info
 

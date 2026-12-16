@@ -4,7 +4,6 @@ Produces the exact measurements plotted in docs/images/seqlen-{light,dark}.svg
 and docs/images/headdim-{light,dark}.svg.
 """
 
-from __future__ import annotations
 
 import argparse
 import json

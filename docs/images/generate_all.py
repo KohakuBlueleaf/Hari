@@ -6,8 +6,6 @@ Every number comes from verified Apple M5 Max (Mac17,7, 40-core GPU, Metal 4,
 macOS 26.7.1, TileLang 0.1.16, PyTorch 2.15.0) sweeps (`benchmarks/sweep.py`).
 """
 
-from __future__ import annotations
-
 import sys
 from pathlib import Path
 

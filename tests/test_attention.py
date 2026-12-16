@@ -4,7 +4,6 @@ Covers Dense, Causal, Block-Causal, Sliding Window Attention (SWA + Sink Tokens)
 and Varlen / Document Packing across FP16 and BF16 on Engine A and Engine B.
 """
 
-from __future__ import annotations
 
 import math
 

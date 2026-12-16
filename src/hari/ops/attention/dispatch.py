@@ -1,6 +1,5 @@
 """Public Metal 4 FlashAttention dispatch, caching, masking, SWA+Sink & Varlen packing."""
 
-from __future__ import annotations
 
 from functools import lru_cache
 import math

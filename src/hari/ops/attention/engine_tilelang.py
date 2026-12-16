@@ -1,6 +1,5 @@
 """Engine A: Pure TileLang zero-SMEM / zero-barrier Metal 4 FlashAttention (D_V <= 64 or 96)."""
 
-# NOTE: Do NOT add `from __future__ import annotations` in TileLang kernel modules.
 
 import tilelang.language as T
 import tilelang.metal.language as MT

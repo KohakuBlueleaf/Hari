@@ -1,6 +1,5 @@
 """Metal 4 FlashAttention (Dual-Engine: Dense, Causal, Block-Causal, SWA+Sink & Varlen)."""
 
-from __future__ import annotations
 
 from .common import _normalize_window_size, _use_mpp_hybrid
 from .dispatch import (

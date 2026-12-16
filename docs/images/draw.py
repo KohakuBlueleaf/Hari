@@ -4,8 +4,6 @@ Standard library only. Every figure emits both `<name>-light.svg` and `<name>-da
 so GitHub `<picture>` blocks adapt automatically to the reader's color scheme.
 """
 
-from __future__ import annotations
-
 from pathlib import Path
 from xml.sax.saxutils import escape
 

@@ -1,6 +1,5 @@
 """Tiled GEMM operators for Apple Metal 4 (cooperative tensor) & Metal 3 (simdgroup)."""
 
-# NOTE: Do NOT add `from __future__ import annotations` in TileLang kernel modules.
 
 from functools import lru_cache
 

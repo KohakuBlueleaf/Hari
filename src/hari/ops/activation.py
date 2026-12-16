@@ -1,6 +1,5 @@
 """Fused activation operators for Apple Metal (SwiGLU / SiLU*Up, extensible to GeGLU / RoPE)."""
 
-# NOTE: Do NOT add `from __future__ import annotations` in TileLang kernel modules.
 
 from functools import lru_cache
 

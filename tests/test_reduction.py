@@ -1,6 +1,5 @@
 """Correctness tests for row-wise reduction TileLang Metal kernels (RMSNorm & Softmax)."""
 
-from __future__ import annotations
 
 import pytest
 import torch

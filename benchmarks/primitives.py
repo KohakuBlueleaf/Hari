@@ -1,6 +1,5 @@
 """Run TileLang vs PyTorch MPS benchmark suite on Apple Silicon (M5 Max)."""
 
-from __future__ import annotations
 
 import argparse
 from dataclasses import asdict

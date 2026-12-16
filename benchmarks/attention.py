@@ -1,6 +1,5 @@
 """Benchmark Metal 4 FlashAttention (Dense, Causal, Block-Causal, SWA+Sink & Varlen; FP16 & BF16) vs PyTorch MPS SDPA."""
 
-from __future__ import annotations
 
 import argparse
 from dataclasses import asdict

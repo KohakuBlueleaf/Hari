@@ -1,6 +1,5 @@
 """Memory-bandwidth-bound elementwise operators for Apple Metal."""
 
-# NOTE: Do NOT add `from __future__ import annotations` in TileLang kernel modules.
 
 from functools import lru_cache
 
