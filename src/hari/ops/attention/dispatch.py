@@ -7,7 +7,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from hari.runtime import MetalDynamicKernel
+from hari.runtime import MetalDynamicKernel, has_metal4_support
 from .common import (
     _BM,
     _BN,
@@ -20,8 +20,23 @@ from .common import (
     _normalize_window_size,
     _use_mpp_hybrid,
 )
+from .engine_metal3 import _M3_BM, _build_metal3_flash_attention
 from .engine_mpp import _build_mpp_hybrid
 from .engine_tilelang import _build_tilelang_zero_smem
+
+
+@lru_cache(maxsize=64)
+def compile_metal3_attention_kernel(
+    head_dim_k: int,
+    head_dim_v: int,
+    *,
+    dtype: str = "float16",
+    has_key_mask: bool = False,
+) -> tuple[MetalDynamicKernel, int]:
+    """Compile (and cache) a zero-recompile Metal 3 FlashAttention kernel (M1-M5 portable)."""
+    return _build_metal3_flash_attention(
+        head_dim_k, head_dim_v, dtype=dtype, has_key_mask=has_key_mask
+    )
 
 
 @lru_cache(maxsize=64)
@@ -49,10 +64,12 @@ def compile_dense_attention_kernel(
     if head_dim_v <= 0 or head_dim_v % 32 != 0:
         raise ValueError(f"head_dim_v must be a positive multiple of 32, got {head_dim_v}")
 
-    use_m4 = True if metal4 is None else bool(metal4)
+    use_m4 = has_metal4_support() if metal4 is None else bool(metal4)
+    if not use_m4:
+        return compile_metal3_attention_kernel(head_dim_k, head_dim_v, dtype=dtype, has_key_mask=False)
     if _use_mpp_hybrid(head_dim_k, head_dim_v):
         return _build_mpp_hybrid(head_dim_k, head_dim_v, dtype=dtype, masked=int(has_tail))
-    return _build_tilelang_zero_smem(head_dim_k, head_dim_v, dtype=dtype, metal4=use_m4)
+    return _build_tilelang_zero_smem(head_dim_k, head_dim_v, dtype=dtype, metal4=True)
 
 
 compile_attention_kernel = compile_dense_attention_kernel
@@ -113,6 +130,48 @@ def _pad_seq_dim(x: torch.Tensor, mult: int) -> tuple[torch.Tensor, int]:
     return F.pad(x, (0, 0, 0, pad)).contiguous(), seq_len + pad
 
 
+def _round_up_dim(d: int, mult: int) -> int:
+    return ((d + mult - 1) // mult) * mult
+
+
+def _pad_last_dim(x: torch.Tensor, target: int) -> torch.Tensor:
+    d = x.shape[-1]
+    if d == target:
+        return x
+    return F.pad(x, (0, target - d))
+
+
+def _try_extract_key_padding_mask(
+    attn_mask: torch.Tensor | None,
+    key_padding_mask: torch.Tensor | None,
+    b: int,
+    lk: int,
+) -> tuple[torch.Tensor | None, torch.Tensor | None]:
+    """Normalize key-only bool mask ``(B, L_k)`` separate from general 4D ``attn_mask``."""
+    if key_padding_mask is not None:
+        if key_padding_mask.dtype != torch.bool or key_padding_mask.shape != (b, lk):
+            raise ValueError(
+                f"key_padding_mask must be bool of shape {(b, lk)}, got {key_padding_mask.dtype} {tuple(key_padding_mask.shape)}"
+            )
+        return key_padding_mask, attn_mask
+    if attn_mask is not None and attn_mask.dtype == torch.bool:
+        if attn_mask.shape == (b, lk):
+            return attn_mask, None
+        if attn_mask.ndim == 4 and attn_mask.shape == (b, 1, 1, lk):
+            return attn_mask.reshape(b, lk), None
+    return None, attn_mask
+
+
+def _prefix_key_lengths(key_padding_mask: torch.Tensor) -> list[int] | None:
+    """If every batch row is a right-padded prefix ``[True*k, False*(L-k)]``, return lengths."""
+    km_cpu = key_padding_mask.detach().to("cpu")
+    counts = km_cpu.sum(dim=-1, dtype=torch.int64)
+    ar = torch.arange(km_cpu.shape[1], dtype=torch.int64).unsqueeze(0)
+    if torch.equal(km_cpu, ar < counts.unsqueeze(1)):
+        return [int(x) for x in counts.tolist()]
+    return None
+
+
 def _resolve_mask_params(
     *,
     is_causal: bool,
@@ -159,10 +218,16 @@ def flash_attention(
     causal_align: str = "bottom_right",
     window_size: tuple[int, int] | int | None = None,
     sink_tokens: int = 0,
+    key_padding_mask: torch.Tensor | None = None,
+    attn_mask: torch.Tensor | None = None,
     out: torch.Tensor | None = None,
-    metal4: bool | None = True,
+    metal4: bool | None = None,
 ) -> torch.Tensor:
-    """Run Metal 4 FlashAttention (Dense, Causal, Block-Causal, or SWA + Sink) on 4D MPS tensors.
+    """Run FlashAttention (Dense, Causal, Block-Causal, SWA+Sink, Key-Padding) on 4D MPS tensors.
+
+    Automatically selects Metal 4 Dual-Engine (Engine A/B on M5+) or portable Metal 3
+    ``simdgroup_matrix`` Engine M3 (M1–M4, or when ``metal4=False``), and transparently
+    handles arbitrary ``D_K`` / ``D_V`` via zero-padding and output slicing.
 
     Parameters
     ----------
@@ -180,7 +245,10 @@ def flash_attention(
           ``(W, W)`` for dense (symmetric half-width ``W``)
     sink_tokens : number of leading sink tokens ``S >= 0`` that always remain visible (subject to
         upper causal/window bound) even when outside ``window_size``
+    key_padding_mask : optional ``(B, L_k)`` boolean tensor (``True`` = attend, ``False`` = mask)
+    attn_mask : optional PyTorch SDPA-compatible boolean or float additive attention mask
     out : optional pre-allocated ``(B, H_q, L_q, D_V)`` contiguous output tensor
+    metal4 : ``None`` (auto-detect M5+ vs M1–M4), ``True`` (Metal 4), or ``False`` (Metal 3)
     """
     if q.ndim != 4 or k.ndim != 4 or v.ndim != 4:
         raise ValueError("q, k, v must be 4D tensors of shape (B, H, L, D)")
@@ -201,33 +269,146 @@ def flash_attention(
     )
 
     dtype_name = _DTYPE_MAP[q.dtype]
-    b, hq, lq, dk = q.shape
+    b, hq, lq, dk_orig = q.shape
     bk, hkv, lk, dkk = k.shape
-    bv, hvv, lvv, dv = v.shape
+    bv, hvv, lvv, dv_orig = v.shape
     if b != bk or b != bv:
         raise ValueError(f"Batch mismatch: q={b}, k={bk}, v={bv}")
-    if hkv != hvv or lk != lvv or dk != dkk:
+    if hkv != hvv or lk != lvv or dk_orig != dkk:
         raise ValueError(f"Shape mismatch: q={q.shape}, k={k.shape}, v={v.shape}")
     if hq % hkv != 0:
         raise ValueError(f"GQA requires H_q ({hq}) divisible by H_kv ({hkv})")
+
+    if scale is None:
+        scale = 1.0 / math.sqrt(dk_orig)
+
+    km, general_mask = _try_extract_key_padding_mask(attn_mask, key_padding_mask, b, lk)
+
+    # Arbitrary dense 4D bool/float attn_mask: clean PyTorch SDPA fallback (only when structured masks unused)
+    if general_mask is not None:
+        if block_causal_size is not None or window_size is not None or sink_n > 0:
+            raise ValueError("General 4D attn_mask cannot be combined with block_causal/window/sink")
+        res = F.scaled_dot_product_attention(
+            q,
+            k,
+            v,
+            attn_mask=general_mask,
+            is_causal=is_causal if general_mask is None else False,
+            scale=scale,
+            enable_gqa=(hq != hkv),
+        )
+        if out is not None:
+            out.copy_(res)
+            return out
+        return res
+
+    use_m4 = has_metal4_support() if metal4 is None else bool(metal4)
+
+    # Fast Varlen path for right-padded prefix key_padding_mask on Metal 4 (full 50+ TF!)
+    if km is not None and use_m4 and causal_align == "top_left" or (
+        km is not None and use_m4 and mask_mode == _MASK_DENSE and win_left < 0 and win_right < 0
+    ):
+        prefix_lens = _prefix_key_lengths(km)
+        if prefix_lens is not None and all(kl > 0 for kl in prefix_lens):
+            q_flat = q.permute(1, 0, 2, 3).reshape(hq, b * lq, dk_orig).contiguous()
+            k_slices = [k[bi, :, : prefix_lens[bi], :] for bi in range(b)]
+            v_slices = [v[bi, :, : prefix_lens[bi], :] for bi in range(b)]
+            k_flat = torch.cat(k_slices, dim=1).contiguous()
+            v_flat = torch.cat(v_slices, dim=1).contiguous()
+            cu_q = [bi * lq for bi in range(b + 1)]
+            cu_k = [0]
+            for kl in prefix_lens:
+                cu_k.append(cu_k[-1] + kl)
+            out_hf = flash_attention_varlen(
+                q_flat,
+                k_flat,
+                v_flat,
+                cu_q,
+                cu_k,
+                scale=scale,
+                is_causal=is_causal,
+                block_causal_size=block_causal_size,
+                causal_align=causal_align,
+                window_size=window_size,
+                sink_tokens=sink_tokens,
+                head_first=True,
+                metal4=True,
+            )
+            res = out_hf.reshape(hq, b, lq, dv_orig).permute(1, 0, 2, 3).contiguous()
+            if out is not None:
+                out.copy_(res)
+                return out
+            return res
+
+    # Transparent head_dim padding for arbitrary D_K / D_V (e.g., D=40, 72, 80, 160)
+    dk = _round_up_dim(dk_orig, 16)
+    dv = _round_up_dim(dv_orig, 32)
+    q_work = _pad_last_dim(q, dk)
+    k_work = _pad_last_dim(k, dk)
+    v_work = _pad_last_dim(v, dv)
 
     has_window = (win_left >= 0 or win_right >= 0)
     use_br_offset = (causal_align == "bottom_right") and (mask_mode != _MASK_DENSE or has_window)
     causal_offset = (lk - lq) if use_br_offset else 0
 
-    qc, lq_pad = _pad_seq_dim(q, _BM)
-    kc, lk_pad = _pad_seq_dim(k, _BN)
-    vc, _ = _pad_seq_dim(v, _BN)
+    # Non-prefix arbitrary key_padding_mask or Metal 3 path -> Engine M3 (portable M1-M5!)
+    if (not use_m4) or (km is not None):
+        qc, lq_pad = _pad_seq_dim(q_work, _M3_BM)
+        kc = k_work.contiguous()
+        vc = v_work.contiguous()
+        if lq_pad == lq and dv == dv_orig and out is not None:
+            if out.shape != (b, hq, lq, dv) or not out.is_contiguous() or out.dtype != q.dtype:
+                raise ValueError(f"out must be contiguous {q.dtype} with shape {(b, hq, lq, dv)}")
+            out_pad = out
+        else:
+            out_pad = torch.empty((b, hq, lq_pad, dv), device=q.device, dtype=q.dtype)
 
-    if lq_pad == lq and out is not None:
+        runner, dv_chunk = compile_metal3_attention_kernel(
+            dk, dv, dtype=dtype_name, has_key_mask=(km is not None)
+        )
+        num_q_blocks = lq_pad // _M3_BM
+        meta, scale_buf = _cached_meta_and_scale(
+            hq,
+            hkv,
+            lq_pad,
+            lk,
+            0,
+            lk,
+            lq,
+            mask_mode,
+            blk_size,
+            causal_offset,
+            num_q_blocks,
+            win_left,
+            win_right,
+            sink_n,
+            0,
+            float(scale * _LOG2E),
+        )
+        grid = (num_q_blocks, b * hq, dv // dv_chunk)
+        args = [qc.view(-1, dk), kc.view(-1, dk), vc.view(-1, dv), out_pad.view(-1, dv), meta, scale_buf]
+        if km is not None:
+            args.append(km.to(device=q.device, dtype=torch.uint8).contiguous())
+        runner.launch(*args, grid=grid)
+
+        if lq_pad == lq and dv == dv_orig:
+            return out_pad
+        result = out_pad[:, :, :lq, :dv_orig].contiguous()
+        if out is not None:
+            out.copy_(result)
+            return out
+        return result
+
+    qc, lq_pad = _pad_seq_dim(q_work, _BM)
+    kc, lk_pad = _pad_seq_dim(k_work, _BN)
+    vc, _ = _pad_seq_dim(v_work, _BN)
+
+    if lq_pad == lq and dv == dv_orig and out is not None:
         if out.shape != (b, hq, lq, dv) or not out.is_contiguous() or out.dtype != q.dtype:
             raise ValueError(f"out must be contiguous {q.dtype} with shape {(b, hq, lq, dv)}")
         out_pad = out
     else:
         out_pad = torch.empty((b, hq, lq_pad, dv), device=q.device, dtype=q.dtype)
-
-    if scale is None:
-        scale = 1.0 / math.sqrt(dk)
 
     if _use_mpp_hybrid(dk, dv):
         is_clean_dense = (mask_mode == _MASK_DENSE and not has_window and lk % _BN == 0)
@@ -249,7 +430,7 @@ def flash_attention(
         mask_tier = 0
 
     runner, dv_chunk = compile_dense_attention_kernel(
-        dk, dv, dtype=dtype_name, metal4=metal4, has_tail=mask_tier
+        dk, dv, dtype=dtype_name, metal4=True, has_tail=mask_tier
     )
 
     num_q_blocks = lq_pad // _BM
@@ -289,9 +470,9 @@ def flash_attention(
         grid=grid,
     )
 
-    if lq_pad == lq:
+    if lq_pad == lq and dv == dv_orig:
         return out_pad
-    result = out_pad[:, :, :lq, :].contiguous()
+    result = out_pad[:, :, :lq, :dv_orig].contiguous()
     if out is not None:
         out.copy_(result)
         return out
@@ -401,19 +582,19 @@ def flash_attention_varlen(
     )
 
     if head_first:
-        hq, total_q, dk = q.shape
+        hq, total_q, dk_orig = q.shape
         hkv, total_k, dkk = k.shape
-        hvv, total_v, dv = v.shape
+        hvv, total_v, dv_orig = v.shape
         q_hf, k_hf, v_hf = q.contiguous(), k.contiguous(), v.contiguous()
     else:
-        total_q, hq, dk = q.shape
+        total_q, hq, dk_orig = q.shape
         total_k, hkv, dkk = k.shape
-        total_v, hvv, dv = v.shape
+        total_v, hvv, dv_orig = v.shape
         q_hf = q.transpose(0, 1).contiguous()
         k_hf = k.transpose(0, 1).contiguous()
         v_hf = v.transpose(0, 1).contiguous()
 
-    if hkv != hvv or total_k != total_v or dk != dkk:
+    if hkv != hvv or total_k != total_v or dk_orig != dkk:
         raise ValueError(f"Shape mismatch: q={q.shape}, k={k.shape}, v={v.shape}")
     if hq % hkv != 0:
         raise ValueError(f"GQA requires H_q ({hq}) divisible by H_kv ({hkv})")
@@ -424,7 +605,16 @@ def flash_attention_varlen(
         )
 
     if total_q == 0:
-        return torch.empty((hq, 0, dv) if head_first else (0, hq, dv), device=q.device, dtype=q.dtype)
+        return torch.empty((hq, 0, dv_orig) if head_first else (0, hq, dv_orig), device=q.device, dtype=q.dtype)
+
+    if scale is None:
+        scale = 1.0 / math.sqrt(dk_orig)
+
+    dk = _round_up_dim(dk_orig, 16)
+    dv = _round_up_dim(dv_orig, 32)
+    q_hf = _pad_last_dim(q_hf, dk).contiguous()
+    k_hf = _pad_last_dim(k_hf, dk).contiguous()
+    v_hf = _pad_last_dim(v_hf, dv).contiguous()
 
     # Only pad the tail of Q / K / V by 64 guard rows when the LAST non-empty document's
     # length is not a multiple of BM/BN (prevents out-of-bounds vector/tile reads at buffer end).
@@ -504,8 +694,8 @@ def flash_attention_varlen(
         )
 
     if head_first:
-        return out_hf if stride_q == total_q else out_hf[:, :total_q, :].contiguous()
-    return out_hf[:, :total_q, :].transpose(0, 1).contiguous()
+        return out_hf if (stride_q == total_q and dv == dv_orig) else out_hf[:, :total_q, :dv_orig].contiguous()
+    return out_hf[:, :total_q, :dv_orig].transpose(0, 1).contiguous()
 
 
 def dense_flash_attention(
