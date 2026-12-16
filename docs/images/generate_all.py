@@ -280,7 +280,7 @@ def draw_teaser(theme: str) -> str:
     s.text(
         px0,
         by + bh - 12,
-        "Also: W8A8 89.8 TOPS · W4A8 84.8 TOPS · W4A16 decode 3.2× BF16 · 832/832 tests.",
+        "Also: INT8 Attn 72.2 TOPS · W8A8 89.8 TOPS · W4A8 86.8 TOPS · 889/889 tests.",
         9.8,
         c["mute"],
     )
@@ -934,6 +934,106 @@ def draw_quant(theme: str) -> str:
     return s.finish(H)
 
 
+# ---------------------------------------------------------------------------
+# Figure 8: Attention Extensions — INT8 SageAttention, Sparse Video & Decode
+# ---------------------------------------------------------------------------
+
+# (label, pt_tf, hari_tf, badge)
+ATTN_INT8_BF16 = [
+    ("int8_attn preq 4K", 48.1, 72.2, "1.50×"),
+    ("int8_attn preq 8K", 45.1, 68.7, "1.52×"),
+    ("int8_attn e2e 4K", 48.1, 66.7, "1.39×"),
+    ("int8_attn e2e 8K", 45.1, 62.8, "1.39×"),
+    ("int8_sage1 e2e 4K", 48.1, 59.2, "1.23×"),
+    ("flash_attn bf16 4K", 48.1, 50.2, "1.04×"),
+]
+
+# (label, speedup_vs_sdpa, hari_ms, note)
+ATTN_SPARSE_DEC = [
+    ("vsa2_topk16 (16K)", 7.23, "6.97 ms", "M4"),
+    ("vsa2+pool (16K)", 4.37, "11.5 ms", "M4"),
+    ("vsa2_topk16 (8K)", 3.59, "3.34 ms", "M4"),
+    ("sol_attn+pool (16K)", 3.41, "14.7 ms", "M4"),
+    ("decode Q4 K8K", 1.53, "0.17 ms", "M3"),
+    ("decode Q1 K32K", 1.30, "0.32 ms", "M3"),
+]
+
+
+def draw_attn_family(theme: str) -> str:
+    W = 920
+    H = 382
+    s = Svg(theme, "Hari INT8 SageAttention, Block-Sparse Video (VSA2/Sol-Attn) & Split-KV Decode on Apple M5 Max", W)
+    c = s.c
+
+    panel(
+        s,
+        16,
+        14,
+        W - 32,
+        H - 28,
+        "Attention Extensions — INT8 SageAttention (M4), Sparse Video (VSA2 / Sol-Attn) & Decode (M3)",
+        "b",
+        "Apple M5 Max · BF16 · D=128 · zero-recompile",
+    )
+    legend(
+        s,
+        30,
+        56,
+        [
+            ("Hari Metal 4 (INT8 / Sparse)", "b"),
+            ("Hari Metal 3 (M1–M5 Decode)", "w"),
+            ("PyTorch 2.15 MPS SDPA", "a"),
+            ("Speedup vs PyTorch SDPA", "r"),
+        ],
+    )
+
+    y_top = 86
+    dy = 37
+    y_bot = y_top + len(ATTN_INT8_BF16) * dy
+
+    # Left: INT8 SageAttention Throughput (TOPS / TFLOPS)
+    lx0, lx1 = 166.0, 404.0
+    s.text(lx0, y_top - 6, "INT8 SageAttention Throughput", 10.8, c["fg"], bold=True)
+    kl = axis_x(s, lx0, lx1, y_bot, y_top + 2, 80.0, 20.0, "TOPS / TFLOPS")
+
+    for idx, (lbl, pt_tf, hari_tf, badge) in enumerate(ATTN_INT8_BF16):
+        cy = y_top + 19 + idx * dy
+        if idx % 2 == 1:
+            s.rect(28, cy - 18, 424, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(lx0 - 8, cy + 3, lbl, 10.0, c["fg"], bold=True, mono=True, anchor="end")
+        s.rect(lx0, cy - 12, hari_tf * kl, 11.5, c["b"][1], c["b"][0], rx=2, sw=1.0)
+        s.rect(lx0, cy + 2, pt_tf * kl, 7.5, c["a"][1], c["a"][0], rx=1.8, sw=0.9)
+        b_clr = "r" if float(badge[:-1]) >= 1.2 else "w"
+        s.text(448, cy + 2, badge, 9.8, c[b_clr][0], bold=True, mono=True, anchor="end")
+        s.text(lx0 + hari_tf * kl + 4, cy - 3, f"{hari_tf:.1f}", 8.8, c["b"][0], bold=True, mono=True)
+
+    # Right: Sparse Video & Split-KV Decode Speedup vs PyTorch Dense SDPA
+    rx0, rx1 = 602.0, 790.0
+    s.text(rx0, y_top - 6, "Sparse Video & Decode Speedup", 10.8, c["fg"], bold=True)
+    s.text(840, y_top - 6, "Ratio", 10.0, c["mute"], anchor="end")
+    s.text(892, y_top - 6, "Median", 10.0, c["mute"], anchor="end")
+    kr = axis_x(s, rx0, rx1, y_bot, y_top + 2, 8.0, 2.0, "× vs SDPA")
+
+    for idx, (lbl, spd, ms_s, tier) in enumerate(ATTN_SPARSE_DEC):
+        cy = y_top + 19 + idx * dy
+        if idx % 2 == 1:
+            s.rect(466, cy - 18, 426, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(rx0 - 8, cy + 3, lbl, 10.0, c["fg"], bold=True, mono=True, anchor="end")
+        clr = "r" if tier == "M4" else "w"
+        s.rect(rx0, cy - 7, min(spd, 8.0) * kr, 14, c[clr][1], c[clr][0], rx=2.5, sw=1.0)
+        s.text(840, cy + 3, f"{spd:.2f}×", 9.8, c[clr][0], bold=True, mono=True, anchor="end")
+        s.text(892, cy + 3, ms_s, 9.2, c["mute"], mono=True, anchor="end")
+
+    s.text(
+        30,
+        H - 22,
+        "INT8 SageAttention reaches 72.2 TOPS preq / 66.7 TOPS e2e (cos 0.99995). Pooled-tail VSA2/Sol-Attn reach 3.4–4.4× at 16K (cos 0.996). NA3D 16×32×32 (3×7×7): 5.21 ms.",
+        9.4,
+        c["mute"],
+    )
+    return s.finish(H)
+
+
 def main() -> None:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     figures = {
@@ -941,6 +1041,7 @@ def main() -> None:
         "architecture": draw_architecture,
         "seqlen": draw_seqlen,
         "headdim": draw_headdim,
+        "attn-family": draw_attn_family,
         "primitives": draw_primitives,
         "fused-ops": draw_fused_ops,
         "quant": draw_quant,

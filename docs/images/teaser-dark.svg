@@ -256,7 +256,7 @@
 <text x="968.0" y="452.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="middle" xml:space="preserve">SWA+Sink MLA</text>
 <text x="968.0" y="476.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#f0883e" text-anchor="middle" xml:space="preserve">0.93 ms</text>
 <text x="968.0" y="496.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#3fb950" text-anchor="middle" xml:space="preserve">13.20× PT</text>
-<text x="548.0" y="534.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="start" xml:space="preserve">Also: W8A8 89.8 TOPS · W4A8 84.8 TOPS · W4A16 decode 3.2× BF16 · 832/832 tests.</text>
+<text x="548.0" y="534.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.8" fill="#9198a1" text-anchor="start" xml:space="preserve">Also: INT8 Attn 72.2 TOPS · W8A8 89.8 TOPS · W4A8 86.8 TOPS · 889/889 tests.</text>
 <line x1="158.0" y1="134.0" x2="158.0" y2="152.0" stroke="#e3b341" stroke-width="1.5" marker-end="url(#hy)"/>
 <line x1="402.0" y1="134.0" x2="402.0" y2="152.0" stroke="#e3b341" stroke-width="1.5" marker-end="url(#hy)"/>
 <path d="M519.5,227.5 L558.0,227.5 L558.0,154.0 L573.0,154.0" fill="none" stroke="#f0883e" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 2" marker-end="url(#ha)"/>

@@ -13,7 +13,7 @@
 
 | Category | Tier | Operators |
 |---|---|---|
-| **Attention** | Metal 4 | `flash_attention` (Dense, Causal, Block-Causal, SWA + Sinks, MHA/GQA, MLA), `flash_attention_varlen` |
+| **Attention** | M3 / M4 | `flash_attention` (Dense, Causal, Block-Causal, SWA+Sinks, MHA/GQA/MLA, `key_padding_mask`, M3/M4), `flash_attention_varlen`, `flash_attention_decode` (`decode_gqa`), `tree_merge`, `int8_attention`, `prequantize_int8_attention`, `na2d`, `na3d`, `window_attention`, `block_sparse_attention`, `vsa2_attn`, `sol_attn` |
 | **Norm & Modulation** | Metal 3 | `rmsnorm`, `layernorm`, `adaln`, `rms_adaln`, `rms_gated_residual`, `group_norm_stats3d`, `group_norm_silu_pad3d`, `group_norm_silu_pad3d_out` |
 | **RoPE** | Metal 3 | `apply_rope{1,}{_,}`, `apply_rope_split_half{1,}{_,}`, `rms_rope{1,}{_,}`, `rms_rope_split_half{1,}{_,}` |
 | **FP8 / MXFP8 / NVFP4** | M3 / M4 | `quantize_per_tensor_fp8`, `dequantize_per_tensor_fp8`, `scaled_mm_fp8`, `quantize_mxfp8`, `dequantize_mxfp8`, `scaled_mm_mxfp8`, `quantize_nvfp4`, `dequantize_nvfp4`, `scaled_mm_nvfp4` |
@@ -44,15 +44,16 @@ import hari
 device = "mps"
 dtype = torch.bfloat16  # or torch.float16
 
-# 1. FlashAttention (MHA / GQA / MLA) — Dense, Causal, Block-Causal, SWA + Sinks, Varlen
+# 1. FlashAttention, Split-KV Decode, INT8 SageAttention, NA3D & Sparse Video Attention
 q = torch.randn(2, 32, 4096, 128, device=device, dtype=dtype)
 k = torch.randn(2, 8,  4096, 128, device=device, dtype=dtype)
 v = torch.randn(2, 8,  4096, 128, device=device, dtype=dtype)
 
-out = hari.flash_attention(q, k, v)
 out = hari.flash_attention(q, k, v, is_causal=True)
-out = hari.flash_attention(q, k, v, block_causal_size=64)
 out = hari.flash_attention(q, k, v, window_size=(512, 0), sink_tokens=4)
+out_dec = hari.flash_attention_decode(q[:, :, :1], k, v)          # Metal 3 Split-KV GQA decode
+out_i8 = hari.int8_attention(q, k, v)                             # Metal 4 72-TOPS INT8 SageAttention
+out_sp = hari.vsa2_attn(q, k, v, top_k=16, compress_unselected=True)  # Block-sparse + pooled tail
 
 # 2. Fused Norm, AdaLN, GroupNorm3D & RoPE (Metal 3, M1–M5)
 x = torch.randn(1, 4096, 3072, device=device, dtype=dtype)
@@ -109,7 +110,7 @@ reloaded = MetalDynamicKernel.from_spec(ShaderExportSpec.from_dict(spec.to_dict(
 
 Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB/s, macOS 26.7.1, Xcode 26 SDK, `tilelang==0.1.16`, `torch==2.15.0`). Hardware ceiling: **58.8 TF FP16 / 59.9 TF BF16** median GEMM (`62.2 TF` max).
 
-### 1. FlashAttention — Sequence Length & Head Dimension Scaling
+### 1. Attention — FlashAttention, INT8 SageAttention, Sparse Video & Split-KV Decode
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/seqlen-dark.svg">
@@ -119,6 +120,11 @@ Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/headdim-dark.svg">
   <img src="docs/images/headdim-light.svg" width="920" alt="Hari Metal 4 FlashAttention Throughput vs Head Dimension (64, 96, 128, 192/128 MLA, 256)">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/attn-family-dark.svg">
+  <img src="docs/images/attn-family-light.svg" width="920" alt="Hari INT8 SageAttention, Block-Sparse Video (VSA2/Sol-Attn) and Metal 3 Split-KV Decode on Apple M5 Max">
 </picture>
 
 ### 2. Fused Norm, GroupNorm3D & RoPE (Metal 3, M1–M5)
@@ -176,7 +182,7 @@ Full design details are in [docs/architecture.md](docs/architecture.md) and [doc
 │   │   ├── meta.py                  # LRU MPS int32/fp32 meta buffers + modulation helpers
 │   │   └── metal.py                 # MetalKernelRunner, MetalDynamicKernel, ShaderExportSpec
 │   ├── ops/                         # Modular operator families
-│   │   ├── attention/               # Dual-Engine Metal 4 FlashAttention (common, engine_*, dispatch)
+│   │   ├── attention/               # FlashAttn (M3/M4), Split-KV Decode, INT8 SageAttn, NA2D/3D, VSA2/Sol-Attn
 │   │   ├── norm/                    # rowwise.py (RMS/Layer/AdaLN/Res) & group_norm3d.py
 │   │   ├── rope.py                  # 16 RoPE & fused RMS-RoPE ops (strided / in-place / GQA)
 │   │   ├── quant/                   # fp8.py, nvfp4.py, int8.py, int4.py, w8a16.py (M3 + M4 MPP)
@@ -185,19 +191,20 @@ Full design details are in [docs/architecture.md](docs/architecture.md) and [doc
 │   │   ├── reduction.py             # Row-wise Softmax
 │   │   └── elementwise.py           # Vector addition
 │   └── bench/harness.py             # Verification, MPS timing, Rich table & JSON export
-├── benchmarks/                      # attention.py, p1_ops.py, p2_quant.py, p2_5_int4.py, sweep.py, primitives.py, inspect_msl.py
-├── docs/                            # architecture.md, adding-an-op.md, tilelang-metal4-notes.md, images/ (14 SVGs)
-└── tests/                           # 832 FP16/BF16/FP32 MPS tests across all operator families
+├── benchmarks/                      # attention.py, p1_ops.py, p2_quant.py, p2_5_int4.py, p3_attention.py, sweep.py, primitives.py, inspect_msl.py
+├── docs/                            # architecture.md, adding-an-op.md, tilelang-metal4-notes.md, images/ (16 SVGs)
+└── tests/                           # 889 FP16/BF16/FP32 MPS tests across all operator families
 ```
 
 ## Reproducing
 
 ```bash
-# Run the full 832-test verification suite on MPS
+# Run the full 889-test verification suite on MPS
 .venv/bin/python -m pytest
 
 # Benchmarks
 .venv/bin/python benchmarks/attention.py --mode all --dtype both --json results/attention.json
+.venv/bin/python benchmarks/p3_attention.py --suite all --json results/p3_attention.json
 .venv/bin/python benchmarks/p1_ops.py --suite all --dtypes fp16 bf16 --repeats 10 --json results/p1_ops.json
 .venv/bin/python benchmarks/p2_quant.py --suite all --repeats 10 --json results/p2_quant.json
 .venv/bin/python benchmarks/p2_5_int4.py --suite all --repeats 10 --json results/p2_5_int4.json
