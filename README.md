@@ -13,13 +13,16 @@
 
 | Category | Tier | Operators |
 |---|---|---|
-| **Attention** | M3 / M4 | `flash_attention` (Dense, Causal, Block-Causal, SWA+Sinks, MHA/GQA/MLA, `key_padding_mask`, M3/M4), `flash_attention_varlen`, `flash_attention_decode` (`decode_gqa`), `tree_merge`, `int8_attention`, `prequantize_int8_attention`, `na2d`, `na3d`, `window_attention`, `block_sparse_attention`, `vsa2_attn`, `sol_attn` |
+| **Attention** | M3 / M4 | `flash_attention` (Dense, Causal, Block-Causal, SWA+Sinks, MHA/GQA/MLA, `key_padding_mask`, M3/M4), `flash_attention_varlen`, `flash_attention_decode` (`decode_gqa`), `tree_merge`, `write_paged_kv`, `paged_attention_decode`, `paged_attention_prefill`, `int8_attention`, `prequantize_int8_attention`, `na2d`, `na3d`, `window_attention`, `block_sparse_attention`, `vsa2_attn`, `sol_attn` |
+| **Sparse MoE** | M3 / M4 | `moe_topk_router`, `moe_align_tokens`, `moe_ffn`, `moe_ffn_decode` (W4A16/W8A16/BF16), `moe_ffn_prefill` (M4 MPP W4A8/W4A16/W8A16/BF16) |
+| **Conv1d & GDN** | Metal 3 | `causal_conv1d`, `causal_conv1d_step`, `causal_conv1d_varlen` (arbitrary dilation), `gdn_recurrent_step` (`fp32`/`bf16`/`int8` state, MTP multi-step), `gdn_chunk_prefill`, `gdn_rms_norm_gated` |
 | **Norm & Modulation** | Metal 3 | `rmsnorm`, `layernorm`, `adaln`, `rms_adaln`, `rms_gated_residual`, `group_norm_stats3d`, `group_norm_silu_pad3d`, `group_norm_silu_pad3d_out` |
 | **RoPE** | Metal 3 | `apply_rope{1,}{_,}`, `apply_rope_split_half{1,}{_,}`, `rms_rope{1,}{_,}`, `rms_rope_split_half{1,}{_,}` |
 | **FP8 / MXFP8 / NVFP4** | M3 / M4 | `quantize_per_tensor_fp8`, `dequantize_per_tensor_fp8`, `scaled_mm_fp8`, `quantize_mxfp8`, `dequantize_mxfp8`, `scaled_mm_mxfp8`, `quantize_nvfp4`, `dequantize_nvfp4`, `scaled_mm_nvfp4` |
 | **INT8 (W8A8 / W8A16)** | M3 / M4 | `quantize_int8_rowwise`, `quantize_int8_tensorwise`, `quantize_int8_groupwise`, `dequantize_int8_simple`, `dequantize_int8_groupwise`, `mm_int8`, `int8_linear`, `int8_linear_modulated`, `int8_linear_rms_modulated`, `w8a16_linear` |
 | **INT4 (W4A16 / W4A8)** | M3 / M4 | `quantize_int4`, `dequantize_int4`, `w4a16_linear` (`int4_linear`), `w4a8_linear` |
 | **Primitives** | M3 / M4 | `gemm`, `silu_mul`, `softmax`, `vector_add` |
+| **Arch (`hari.arch.qwen4`)** | Metal 3 | `gated_residual_norm`, `gated_residual_read`, `gated_residual_write`, `gated_residual_write_norm`, `ple_ngram_hash_params`, `ple_ngram_hash_gather`, `ple_gate_fuse`, `qsa_compress_kv`, `qsa_indexer_topk`, `qsa_sparse_attention` *(explicit import; not re-exported at top-level `hari`)* |
 
 ## Install
 
@@ -98,7 +101,17 @@ w_dq = hari.dequantize_nvfp4(q_nv4, ts, s_nv4, output_type=dtype)
 q_mx, s_mx = hari.quantize_mxfp8(w_bf)
 y_mx = hari.scaled_mm_mxfp8(q_mx, q_mx, s_mx, s_mx, out_dtype=dtype)
 
-# 4. Standalone MSL export (reload via torch.mps.compile_shader without TileLang)
+# 4. Sparse MoE, Gated DeltaNet & Architecture-Specialized Ops (Qwen4)
+tw, tids = hari.moe_topk_router(torch.randn(1, 256, device=device, dtype=dtype), top_k=8)
+y_moe = hari.moe_ffn(
+    x[:, :1, :2048], q_gu, q_dn, tw, tids,
+    gate_up_scales=s_gu, down_scales=s_dn, quant="w4a16", group_size=128,
+)
+
+y_gdn, state = hari.gdn_chunk_prefill(q_gdn, k_gdn, v_gdn, a=a_gdn, b=b_gdn, A_log=a_log, dt_bias=dt_bias)
+from hari.arch.qwen4 import gated_residual_read, ple_ngram_hash_gather, qsa_sparse_attention
+
+# 5. Standalone MSL export (reload via torch.mps.compile_shader without TileLang)
 from hari.ops.norm import compile_adaln_kernel
 from hari.runtime import MetalDynamicKernel, ShaderExportSpec
 
@@ -141,7 +154,14 @@ Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB
   <img src="docs/images/quant-light.svg" width="920" alt="Hari Quantization Bandwidth and Metal 4 INT8, INT4 W4A16/W4A8, W8A16, NVFP4, MXFP8 Throughput and Decode Speedup on Apple M5 Max">
 </picture>
 
-### 4. Primitives Scaling — GEMM, RMSNorm & Softmax
+### 4. Sparse MoE, Gated DeltaNet, Paged KV & Qwen4 Architecture Ops
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/p4-qwen4-dark.svg">
+  <img src="docs/images/p4-qwen4-light.svg" width="920" alt="Hari P4 Quantized Sparse MoE, Gated DeltaNet, Paged KV and Qwen4 Architecture Ops on Apple M5 Max">
+</picture>
+
+### 5. Primitives Scaling — GEMM, RMSNorm & Softmax
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/primitives-dark.svg">
@@ -150,7 +170,7 @@ Measured on Apple M5 Max (`Mac17,7`, 40-core GPU, 128 GB Unified Memory / 614 GB
 
 ## Architecture
 
-Hari cleanly separates shared Metal 3 / Metal 4 runtime infrastructure (`hari.runtime`) from modular operator families (`hari.ops`). Inside `hari.ops.attention`, FlashAttention dispatches automatically between two specialized Metal 4 engines depending on `D_V`, sharing a single `@lru_cache` runtime metadata protocol so changing sequence lengths, batch sizes, head counts, or masking modes triggers **zero shader recompilation**:
+Hari cleanly separates shared Metal 3 / Metal 4 runtime infrastructure (`hari.runtime`) from general operator families (`hari.ops`, re-exported at top-level `hari`) and architecture-specialized kernels (`hari.arch.<family>`, imported explicitly without polluting top-level `hari`). Inside `hari.ops.attention`, FlashAttention dispatches automatically between two specialized Metal 4 engines depending on `D_V`, sharing a single `@lru_cache` runtime metadata protocol so changing sequence lengths, batch sizes, head counts, or masking modes triggers **zero shader recompilation**:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
@@ -181,8 +201,11 @@ Full design details are in [docs/architecture.md](docs/architecture.md) and [doc
 │   │   ├── device.py                # Apple Silicon / Metal 3/4 / MPP int4 detection
 │   │   ├── meta.py                  # LRU MPS int32/fp32 meta buffers + modulation helpers
 │   │   └── metal.py                 # MetalKernelRunner, MetalDynamicKernel, ShaderExportSpec
-│   ├── ops/                         # Modular operator families
-│   │   ├── attention/               # FlashAttn (M3/M4), Split-KV Decode, INT8 SageAttn, NA2D/3D, VSA2/Sol-Attn
+│   ├── ops/                         # Tier-1 general operator families (re-exported at top-level hari)
+│   │   ├── attention/               # FlashAttn (M3/M4), Split-KV Decode, Paged KV, INT8 SageAttn, NA2D/3D, VSA2/Sol-Attn
+│   │   ├── moe/                     # Router, zero-sync align, M3 W4A16/W8A16/BF16 decode, M4 MPP W4A8/W4A16 prefill
+│   │   ├── conv/                    # Dilated causal depthwise Conv1d (varlen + fused decode step)
+│   │   ├── linear_attn/             # Gated DeltaNet (fp32/bf16/int8 state decode + MTP, BT=32 WY prefill, RMSNormGated)
 │   │   ├── norm/                    # rowwise.py (RMS/Layer/AdaLN/Res) & group_norm3d.py
 │   │   ├── rope.py                  # 16 RoPE & fused RMS-RoPE ops (strided / in-place / GQA)
 │   │   ├── quant/                   # fp8.py, nvfp4.py, int8.py, int4.py, w8a16.py (M3 + M4 MPP)
@@ -190,21 +213,26 @@ Full design details are in [docs/architecture.md](docs/architecture.md) and [doc
 │   │   ├── activation.py            # Fused SwiGLU (silu_mul)
 │   │   ├── reduction.py             # Row-wise Softmax
 │   │   └── elementwise.py           # Vector addition
+│   ├── arch/                        # Tier-2 architecture-specialized kernels (explicit import only)
+│   │   └── qwen4/                   # gated_residual.py (4-rail), ple.py (N-gram INT4/INT8/BF16), qsa.py (micro-block-4 sparse)
 │   └── bench/harness.py             # Verification, MPS timing, Rich table & JSON export
-├── benchmarks/                      # attention.py, p1_ops.py, p2_quant.py, p2_5_int4.py, p3_attention.py, sweep.py, primitives.py, inspect_msl.py
-├── docs/                            # architecture.md, adding-an-op.md, tilelang-metal4-notes.md, images/ (16 SVGs)
-└── tests/                           # 889 FP16/BF16/FP32 MPS tests across all operator families
+├── benchmarks/                      # attention.py, p1_ops.py, p2_quant.py, p2_5_int4.py, p3_attention.py, p4_{moe,gdn,qwen4_arch}.py, sweep.py, primitives.py, inspect_msl.py
+├── docs/                            # architecture.md, adding-an-op.md, tilelang-metal4-notes.md, images/ (18 SVGs)
+└── tests/                           # 1,009 FP16/BF16/FP32 MPS tests across all general and arch-specialized families
 ```
 
 ## Reproducing
 
 ```bash
-# Run the full 889-test verification suite on MPS
+# Run the full 1,009-test verification suite on MPS
 .venv/bin/python -m pytest
 
 # Benchmarks
 .venv/bin/python benchmarks/attention.py --mode all --dtype both --json results/attention.json
 .venv/bin/python benchmarks/p3_attention.py --suite all --json results/p3_attention.json
+.venv/bin/python benchmarks/p4_moe.py
+.venv/bin/python benchmarks/p4_gdn.py
+.venv/bin/python benchmarks/p4_qwen4_arch.py
 .venv/bin/python benchmarks/p1_ops.py --suite all --dtypes fp16 bf16 --repeats 10 --json results/p1_ops.json
 .venv/bin/python benchmarks/p2_quant.py --suite all --repeats 10 --json results/p2_quant.json
 .venv/bin/python benchmarks/p2_5_int4.py --suite all --repeats 10 --json results/p2_5_int4.json

@@ -1034,6 +1034,111 @@ def draw_attn_family(theme: str) -> str:
     return s.finish(H)
 
 
+# ---------------------------------------------------------------------------
+# Figure 9: P4 — Quantized Sparse MoE, Gated DeltaNet & Qwen4 Architecture Ops
+# ---------------------------------------------------------------------------
+
+# Qwen4-35B-A3B MoE (E=256, K=8, H=2048, I=512, gs=128) — effective TOPS / TFLOPS across T
+P4_MOE_SWEEP = [
+    ("T=1  W4A16 Dec", 1.689, 0.044, "38.1×"),
+    ("T=64 W4A8 BM16", 1.471, 1.207, "1.22×"),
+    ("T=256 W4A8 BM16", 5.805, 1.346, "4.31×"),
+    ("T=512 W4A8 BM16", 11.542, 1.692, "6.82×"),
+    ("T=1024 W4A8 BM16", 23.078, 2.677, "8.62×"),
+]
+
+# Right panel: GDN, PLE, and QSA vs Dense Paged Decode (ms / us summary & speedups)
+P4_QWEN4_OPS = [
+    ("QSA vs Paged 64K", 4.57, "0.36 ms", "M3"),
+    ("QSA vs Paged 32K", 2.31, "0.37 ms", "M3"),
+    ("GDN MTP L=4/L=1", 2.67, "21.9 us", "M3"),
+    ("MoE Router T=256", 2.01, "11.6 us", "M3"),
+    ("GatedRes Decode", 1.78, "111 us", "M3"),
+    ("GDN WY 4K (360K/s)", 3.60, "11.4 ms", "M4"),
+]
+
+
+def draw_p4_qwen4(theme: str) -> str:
+    W = 920
+    H = 382
+    s = Svg(theme, "Hari P4 Quantized Sparse MoE, Gated DeltaNet, Paged KV & Qwen4 Ops on Apple M5 Max", W)
+    c = s.c
+
+    panel(
+        s,
+        16,
+        14,
+        W - 32,
+        H - 28,
+        "Sparse MoE (W4A16/W4A8), Gated DeltaNet, Paged KV & Qwen4 Architecture Ops",
+        "b",
+        "Apple M5 Max · Qwen4-35B-A3B shapes (E=256 K=8 H=2048 I=512, D=256 QSA)",
+    )
+    legend(
+        s,
+        30,
+        56,
+        [
+            ("Hari Metal 4 MPP (W4A8 Grouped MoE / GDN)", "b"),
+            ("Hari Metal 3 (Decode GEMV / GDN / QSA / PLE)", "w"),
+            ("Baseline (Eager Loop @ T=1; GEMV @ T>=64)", "a"),
+            ("Speedup / Throughput", "r"),
+        ],
+    )
+
+    y_top = 86
+    dy = 42
+    y_bot = y_top + len(P4_MOE_SWEEP) * dy
+
+    # Left: MoE Latency Speedup vs Baseline (log-friendly horizontal bar of speedup ratio, cap 10x + T=1 callout)
+    lx0, lx1 = 162.0, 396.0
+    s.text(lx0, y_top - 6, "Sparse MoE Speedup (E=256, K=8)", 10.8, c["fg"], bold=True)
+    s.text(448, y_top - 6, "Hari", 10.0, c["mute"], anchor="end")
+    kl = axis_x(s, lx0, lx1, y_bot, y_top + 2, 10.0, 2.0, "× speedup (T=1: 38.1×)")
+
+    for idx, (lbl, base_ms, hari_ms, badge) in enumerate(P4_MOE_SWEEP):
+        cy = y_top + 21 + idx * dy
+        if idx % 2 == 1:
+            s.rect(28, cy - 20, 424, dy, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(lx0 - 8, cy + 3, lbl, 9.8, c["fg"], bold=True, mono=True, anchor="end")
+        spd = base_ms / hari_ms
+        clr = "w" if idx == 0 else "b"
+        bar_w = min(spd, 10.0) * kl
+        s.rect(lx0, cy - 8, bar_w, 15, c[clr][1], c[clr][0], rx=2.5, sw=1.0)
+        s.text(lx0 + min(bar_w + 5, 190.0), cy + 3, badge, 9.5, c["r"][0], bold=True, mono=True)
+        ms_txt = f"{hari_ms*1000:.0f} us" if hari_ms < 0.2 else f"{hari_ms:.2f} ms"
+        s.text(448, cy + 3, ms_txt, 9.2, c["mute"], mono=True, anchor="end")
+
+    # Right: QSA, GDN, PLE & GatedResidual Highlights
+    dy_r = 35
+    y_bot_r = y_top + len(P4_QWEN4_OPS) * dy_r
+    rx0, rx1 = 602.0, 788.0
+    s.text(rx0, y_top - 6, "GDN, QSA & Qwen4 Block Ratios", 10.8, c["fg"], bold=True)
+    s.text(838, y_top - 6, "Metric", 10.0, c["mute"], anchor="end")
+    s.text(892, y_top - 6, "Median", 10.0, c["mute"], anchor="end")
+    kr = axis_x(s, rx0, rx1, y_bot_r, y_top + 2, 5.0, 1.0, "× speedup (or ×100K tok/s)")
+
+    for idx, (lbl, val, ms_s, tier) in enumerate(P4_QWEN4_OPS):
+        cy = y_top + 18 + idx * dy_r
+        if idx % 2 == 1:
+            s.rect(466, cy - 17, 426, dy_r, c["cell"], rx=3, sw=0, layer=0, opacity=0.45)
+        s.text(rx0 - 8, cy + 3, lbl, 9.6, c["fg"], bold=True, mono=True, anchor="end")
+        clr = "b" if tier == "M4" else ("r" if val >= 2.3 else "w")
+        s.rect(rx0, cy - 7, min(val, 5.0) * kr, 13.5, c[clr][1], c[clr][0], rx=2.5, sw=1.0)
+        lbl_m = f"{val*100:.0f}K/s" if "4K" in lbl else f"{val:.2f}×"
+        s.text(838, cy + 3, lbl_m, 9.5, c[clr][0], bold=True, mono=True, anchor="end")
+        s.text(892, cy + 3, ms_s, 9.0, c["mute"], mono=True, anchor="end")
+
+    s.text(
+        30,
+        H - 22,
+        "MoE W4A16 decode: 44 us (~300 GB/s); W4A8 BM=16 prefill: 19.2 TOPS @ T=1024. GDN decode: 14.6 us (691 GB/s @ B=8); RMSNormGated: 637 GB/s. PLE INT4 gather: 16.9 us.",
+        9.2,
+        c["mute"],
+    )
+    return s.finish(H)
+
+
 def main() -> None:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     figures = {
@@ -1045,6 +1150,7 @@ def main() -> None:
         "primitives": draw_primitives,
         "fused-ops": draw_fused_ops,
         "quant": draw_quant,
+        "p4-qwen4": draw_p4_qwen4,
     }
     paths = write_figures(figures, out)
     print(f"Generated {len(paths)} SVGs in {paths[0].parent}")

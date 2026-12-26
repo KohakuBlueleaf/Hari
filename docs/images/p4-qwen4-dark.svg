@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="382" viewBox="0 0 920 382" role="img">
+<title>Hari P4 Quantized Sparse MoE, Gated DeltaNet, Paged KV &amp; Qwen4 Ops on Apple M5 Max</title>
+<defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#39c5cf"/></marker><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a371f7"/></marker><marker id="hw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4493f8"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#db61a2"/></marker><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="920" height="382" rx="8" fill="#0d1117"/>
+<rect x="16.0" y="14.0" width="888.0" height="354.0" rx="6" fill="#161b22" stroke="#3d444d" stroke-width="1.1"/>
+<line x1="162.0" y1="88.0" x2="162.0" y2="296.0" stroke="#6e7681" stroke-width="1.0"/>
+<line x1="208.8" y1="88.0" x2="208.8" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="255.6" y1="88.0" x2="255.6" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="302.4" y1="88.0" x2="302.4" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="349.2" y1="88.0" x2="349.2" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="396.0" y1="88.0" x2="396.0" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<rect x="28.0" y="129.0" width="424.0" height="42.0" rx="3" fill="#21262d" stroke="none" stroke-width="0" fill-opacity="0.45"/>
+<rect x="28.0" y="213.0" width="424.0" height="42.0" rx="3" fill="#21262d" stroke="none" stroke-width="0" fill-opacity="0.45"/>
+<line x1="602.0" y1="88.0" x2="602.0" y2="296.0" stroke="#6e7681" stroke-width="1.0"/>
+<line x1="639.2" y1="88.0" x2="639.2" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="676.4" y1="88.0" x2="676.4" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="713.6" y1="88.0" x2="713.6" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="750.8" y1="88.0" x2="750.8" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<line x1="788.0" y1="88.0" x2="788.0" y2="296.0" stroke="#3d444d" stroke-width="0.7" stroke-dasharray="2 3"/>
+<rect x="466.0" y="122.0" width="426.0" height="35.0" rx="3" fill="#21262d" stroke="none" stroke-width="0" fill-opacity="0.45"/>
+<rect x="466.0" y="192.0" width="426.0" height="35.0" rx="3" fill="#21262d" stroke="none" stroke-width="0" fill-opacity="0.45"/>
+<rect x="466.0" y="262.0" width="426.0" height="35.0" rx="3" fill="#21262d" stroke="none" stroke-width="0" fill-opacity="0.45"/>
+<text x="30.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#39c5cf" text-anchor="start" xml:space="preserve">Sparse MoE (W4A16/W4A8), Gated DeltaNet, Paged KV &amp; Qwen4 Architecture Ops</text>
+<text x="890.0" y="36.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9198a1" text-anchor="end" xml:space="preserve">Apple M5 Max · Qwen4-35B-A3B shapes (E=256 K=8 H=2048 I=512, D=256 QSA)</text>
+<rect x="30.0" y="46.0" width="12.0" height="12.0" rx="2" fill="#14555a" stroke="#39c5cf" stroke-width="1"/>
+<text x="47.0" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari Metal 4 MPP (W4A8 Grouped MoE / GDN)</text>
+<rect x="317.3" y="46.0" width="12.0" height="12.0" rx="2" fill="#1d4b99" stroke="#4493f8" stroke-width="1"/>
+<text x="334.3" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Hari Metal 3 (Decode GEMV / GDN / QSA / PLE)</text>
+<rect x="623.6" y="46.0" width="12.0" height="12.0" rx="2" fill="#6b3a14" stroke="#f0883e" stroke-width="1"/>
+<text x="640.6" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Baseline (Eager Loop @ T=1; GEMV @ T&gt;=64)</text>
+<rect x="911.0" y="46.0" width="12.0" height="12.0" rx="2" fill="#1b5e2e" stroke="#3fb950" stroke-width="1"/>
+<text x="928.0" y="56.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="11.5" fill="#e6edf3" text-anchor="start" xml:space="preserve">Speedup / Throughput</text>
+<text x="162.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">Sparse MoE Speedup (E=256, K=8)</text>
+<text x="448.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">Hari</text>
+<text x="162.0" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">0</text>
+<text x="208.8" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">2</text>
+<text x="255.6" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">4</text>
+<text x="302.4" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">6</text>
+<text x="349.2" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">8</text>
+<text x="396.0" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">10</text>
+<text x="396.0" y="325.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="end" xml:space="preserve">× speedup (T=1: 38.1×)</text>
+<text x="154.0" y="110.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">T=1  W4A16 Dec</text>
+<rect x="162.0" y="99.0" width="234.0" height="15.0" rx="2.5" fill="#1d4b99" stroke="#4493f8" stroke-width="1.0"/>
+<text x="352.0" y="110.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="start" xml:space="preserve">38.1×</text>
+<text x="448.0" y="110.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#9198a1" text-anchor="end" xml:space="preserve">44 us</text>
+<text x="154.0" y="152.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">T=64 W4A8 BM16</text>
+<rect x="162.0" y="141.0" width="28.5" height="15.0" rx="2.5" fill="#14555a" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="195.5" y="152.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="start" xml:space="preserve">1.22×</text>
+<text x="448.0" y="152.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#9198a1" text-anchor="end" xml:space="preserve">1.21 ms</text>
+<text x="154.0" y="194.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">T=256 W4A8 BM16</text>
+<rect x="162.0" y="183.0" width="100.9" height="15.0" rx="2.5" fill="#14555a" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="267.9" y="194.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="start" xml:space="preserve">4.31×</text>
+<text x="448.0" y="194.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#9198a1" text-anchor="end" xml:space="preserve">1.35 ms</text>
+<text x="154.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">T=512 W4A8 BM16</text>
+<rect x="162.0" y="225.0" width="159.6" height="15.0" rx="2.5" fill="#14555a" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="326.6" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="start" xml:space="preserve">6.82×</text>
+<text x="448.0" y="236.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#9198a1" text-anchor="end" xml:space="preserve">1.69 ms</text>
+<text x="154.0" y="278.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.8" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">T=1024 W4A8 BM16</text>
+<rect x="162.0" y="267.0" width="201.7" height="15.0" rx="2.5" fill="#14555a" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="352.0" y="278.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="start" xml:space="preserve">8.62×</text>
+<text x="448.0" y="278.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.2" fill="#9198a1" text-anchor="end" xml:space="preserve">2.68 ms</text>
+<text x="602.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#e6edf3" text-anchor="start" xml:space="preserve">GDN, QSA &amp; Qwen4 Block Ratios</text>
+<text x="838.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">Metric</text>
+<text x="892.0" y="80.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.0" fill="#9198a1" text-anchor="end" xml:space="preserve">Median</text>
+<text x="602.0" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">0</text>
+<text x="639.2" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">1</text>
+<text x="676.4" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">2</text>
+<text x="713.6" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">3</text>
+<text x="750.8" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">4</text>
+<text x="788.0" y="310.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="middle" xml:space="preserve">5</text>
+<text x="788.0" y="325.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.5" fill="#9198a1" text-anchor="end" xml:space="preserve">× speedup (or ×100K tok/s)</text>
+<text x="594.0" y="107.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.6" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">QSA vs Paged 64K</text>
+<rect x="602.0" y="97.0" width="170.0" height="13.5" rx="2.5" fill="#1b5e2e" stroke="#3fb950" stroke-width="1.0"/>
+<text x="838.0" y="107.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">457K/s</text>
+<text x="892.0" y="107.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" fill="#9198a1" text-anchor="end" xml:space="preserve">0.36 ms</text>
+<text x="594.0" y="142.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.6" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">QSA vs Paged 32K</text>
+<rect x="602.0" y="132.0" width="85.9" height="13.5" rx="2.5" fill="#1b5e2e" stroke="#3fb950" stroke-width="1.0"/>
+<text x="838.0" y="142.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">2.31×</text>
+<text x="892.0" y="142.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" fill="#9198a1" text-anchor="end" xml:space="preserve">0.37 ms</text>
+<text x="594.0" y="177.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.6" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">GDN MTP L=4/L=1</text>
+<rect x="602.0" y="167.0" width="99.3" height="13.5" rx="2.5" fill="#1b5e2e" stroke="#3fb950" stroke-width="1.0"/>
+<text x="838.0" y="177.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#3fb950" text-anchor="end" xml:space="preserve">2.67×</text>
+<text x="892.0" y="177.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" fill="#9198a1" text-anchor="end" xml:space="preserve">21.9 us</text>
+<text x="594.0" y="212.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.6" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">MoE Router T=256</text>
+<rect x="602.0" y="202.0" width="74.8" height="13.5" rx="2.5" fill="#1d4b99" stroke="#4493f8" stroke-width="1.0"/>
+<text x="838.0" y="212.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#4493f8" text-anchor="end" xml:space="preserve">2.01×</text>
+<text x="892.0" y="212.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" fill="#9198a1" text-anchor="end" xml:space="preserve">11.6 us</text>
+<text x="594.0" y="247.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.6" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">GatedRes Decode</text>
+<rect x="602.0" y="237.0" width="66.2" height="13.5" rx="2.5" fill="#1d4b99" stroke="#4493f8" stroke-width="1.0"/>
+<text x="838.0" y="247.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#4493f8" text-anchor="end" xml:space="preserve">1.78×</text>
+<text x="892.0" y="247.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" fill="#9198a1" text-anchor="end" xml:space="preserve">111 us</text>
+<text x="594.0" y="282.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.6" font-weight="600" fill="#e6edf3" text-anchor="end" xml:space="preserve">GDN WY 4K (360K/s)</text>
+<rect x="602.0" y="272.0" width="133.9" height="13.5" rx="2.5" fill="#14555a" stroke="#39c5cf" stroke-width="1.0"/>
+<text x="838.0" y="282.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="600" fill="#39c5cf" text-anchor="end" xml:space="preserve">360K/s</text>
+<text x="892.0" y="282.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="9.0" fill="#9198a1" text-anchor="end" xml:space="preserve">11.4 ms</text>
+<text x="30.0" y="360.0" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="9.2" fill="#9198a1" text-anchor="start" xml:space="preserve">MoE W4A16 decode: 44 us (~300 GB/s); W4A8 BM=16 prefill: 19.2 TOPS @ T=1024. GDN decode: 14.6 us (691 GB/s @ B=8); RMSNormGated: 637 GB/s. PLE INT4 gather: 16.9 us.</text>
+</svg>
