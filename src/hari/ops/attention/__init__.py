@@ -40,6 +40,13 @@ from .na import (
     na3d,
     window_attention,
 )
+from .paged import (
+    compile_paged_gqa_split_kernel,
+    compile_write_paged_kv_kernel,
+    paged_attention_decode,
+    paged_attention_prefill,
+    write_paged_kv,
+)
 from .sparse import (
     block_sparse_attention,
     compile_sparse_mpp_attention_kernel,
@@ -74,6 +81,12 @@ __all__ = [
     "window_attention",
     "compile_na3d_kernel",
     "compile_na3d_smem_kernel",
+    # Paged KV Attention
+    "write_paged_kv",
+    "paged_attention_decode",
+    "paged_attention_prefill",
+    "compile_write_paged_kv_kernel",
+    "compile_paged_gqa_split_kernel",
     # Block-Sparse, VSA2 & Sol-Attn
     "block_sparse_attention",
     "vsa2_attn",
